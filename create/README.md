@@ -49,6 +49,7 @@ imksh create my-app --template next --skip-install
 ### Full Stack (Next.js + Node.js + React Native)
 - `fullstack-mongo-ts`: Next.js client (TypeScript) + Express/MongoDB server (TypeScript) + Expo React Native mobile.
 - `fullstack-mongo`: Next.js client (JavaScript) + Express/MongoDB server (JavaScript) + Expo React Native mobile.
+- `fullstack-prisma-ts`: Next.js client (TypeScript) + Express/Prisma ORM server (TypeScript) + Expo React Native mobile.
 - `fullstack-prisma`: Next.js client (TypeScript) + Express/Prisma ORM server (TypeScript) + Expo React Native mobile.
 - `fullstack-prisma-js`: Next.js client (JavaScript) + Express/Prisma ORM server (JavaScript) + Expo React Native mobile.
 
@@ -83,10 +84,13 @@ To add a new template, simply create a new folder under `templates/` with your t
 ```
 @imksh/create/
 ├── bin/          # Executable entry
+├── scripts/      # Template sync scripts (derive-js.js)
 ├── src/          # Core CLI logic
 │   ├── commands/ # CLI Commands (create, etc.)
 │   └── utils/    # Helper functions
 └── templates/    # Project boilerplate templates
+    ├── layers/   # Modular template layers
+    └── presets/  # Ready-to-use project presets
 ```
 
 ## Publishing to npm
