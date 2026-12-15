@@ -11,11 +11,12 @@
     "format": "prettier --write \"src/**/*.{js,json}\"",
     "format:check": "prettier --check \"src/**/*.{js,json}\"",
     "circular-check": "dpdm --circular --no-warning --no-tree --exit-code circular:1 \"src/**/*.js\"",
-    "generate:vapid": "node ./src/utils/generateVapidKeys.js"
+    "generate:vapid": "npx web-push generate-vapid-keys"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cloudinary": "^2.0.0",
+    "uploadthing": "^7.4.0",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",

@@ -81,7 +81,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
-  const { newPassword } = req.body;
+  const newPassword = req.body.newPassword || req.body.password;
   if (!newPassword) {
     throw new ApiError(400, "All fields are required.");
   }

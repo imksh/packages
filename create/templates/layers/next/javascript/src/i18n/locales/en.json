@@ -1,0 +1,34 @@
+{
+  "common": {
+    "success": "Success",
+    "error": "Error",
+    "validationError": "Validation Error",
+    "uploading": "Uploading...",
+    "apply": "Apply",
+    "change": "Change",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "preview": "Preview"
+  },
+  "auth": {
+    "welcome_back": "Welcome back, {{name}}!",
+    "welcome": "Welcome"
+  },
+  "web": {
+    "auth": {
+      "continueWithGoogle": "Continue with Google",
+      "signupWithGoogle": "Sign up with Google",
+      "googleFailed": "Google authentication failed",
+      "googleNotConfigured": "Google Sign-In is not configured. Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env."
+    },
+    "upload": {
+      "imageUploaded": "Image uploaded successfully",
+      "uploadFailed": "Failed to upload image",
+      "hideUrl": "Hide URL",
+      "enterUrl": "Paste URL",
+      "imageUrlPlaceholder": "https://images.unsplash.com/...",
+      "tapToChangePhoto": "Click or drop photo to upload",
+      "uploadCoverImage": "Drag & drop, paste, or click to upload"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import webpush from "../config/webPush.js";
+import webpush, { isVapidConfigured } from "../config/webPush.js";
 import { Expo } from "expo-server-sdk";
 import logger from "./logger.js";
 import PushSubscription from "../models/pushSubscription.model.js";
@@ -13,7 +13,7 @@ export const sendPushToUser = async (userId, title, body, url = "/") => {
     const expoSubs = subscriptions.filter((s) => s.type === "EXPO");
 
     // Web Push
-    if (webSubs.length > 0) {
+    if (webSubs.length > 0 && isVapidConfigured) {
       const payload = JSON.stringify({
         title,
         body,

@@ -7,43 +7,129 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
 enum AttachmentType {
   IMAGE
   DOCUMENT
   VIDEO
-  PDF
+  AUDIO
   OTHER
 }
 
-model Attachment {
-  id       String         @id @default(uuid())
-  publicId String
-  url      String
-  name     String
-  type     AttachmentType
+enum TenantRole {
+  OWNER
+  ADMIN
+  USER
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  UNPAID
+}
+
+enum StorageProvider {
+  UPLOADTHING
+  CLOUDINARY
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model Tenant {
+  id        String             @id @default(uuid())
+  name      String
+  slug      String             @unique
+  subdomain String             @unique
+  domain    String?            @unique
+  logoUrl   String?
+  isActive  Boolean            @default(true)
+  status    SubscriptionStatus @default(TRIALING)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  // Back-relations
+  settings    TenantSettings?
+  members     TenantMembership[]
+  attachments Attachment[]
+
+  @@index([slug])
+  @@index([subdomain])
+  @@index([deletedAt])
+}
+
+model TenantSettings {
+  id                        String          @id @default(uuid())
+  tenantId                  String          @unique
+  tenant                    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  storageProvider           StorageProvider @default(UPLOADTHING)
+  uploadThingTokenEncrypted String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TenantMembership {
+  id     String     @id @default(uuid())
+  role   TenantRole @default(USER)
+  status String     @default("ACCEPTED")
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, tenantId])
+  @@index([userId])
+  @@index([tenantId])
+}
+
+model Attachment {
+  id       String          @id @default(uuid())
+  key      String
+  url      String
+  name     String?
+  type     AttachmentType  @default(IMAGE)
+  provider StorageProvider @default(UPLOADTHING)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
   avatar User? @relation("avatar")
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([deletedAt])
 }
 
 model User {
-  id       String  @id @default(uuid())
-  email    String  @unique
-  name     String
-  phone    String?
-  password String
-  role     String  @default("user")
+  id         String  @id @default(uuid())
+  email      String  @unique
+  name       String
+  phone      String?
+  password   String
+  role       String  @default("user")
+  globalRole String  @default("user")
+  isVerified Boolean @default(false)
 
   avatarId String?     @unique
-  avatar   Attachment? @relation("avatar", fields: [avatarId], references: [id])
+  avatar   Attachment? @relation("avatar", fields: [avatarId], references: [id], onDelete: SetNull)
 
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  tenants           TenantMembership[]
   pushSubscriptions PushSubscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Otp {
@@ -54,13 +140,14 @@ model Otp {
 }
 
 model PushSubscription {
-  id        String   @id @default(uuid())
-  endpoint  String   @unique
-  p256dh    String
-  auth      String
-  role      String   @default("user")
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       String  @id @default(uuid())
+  endpoint String  @unique
+  p256dh   String
+  auth     String
+  role     String  @default("user")
+  userId   String?
+  user     User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

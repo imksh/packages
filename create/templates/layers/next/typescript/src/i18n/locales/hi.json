@@ -1,0 +1,34 @@
+{
+  "common": {
+    "success": "सफल",
+    "error": "त्रुटि",
+    "validationError": "सत्यापन त्रुटि",
+    "uploading": "अपलोड हो रहा है...",
+    "apply": "लागू करें",
+    "change": "बदलें",
+    "remove": "हटाएं",
+    "cancel": "रद्द करें",
+    "preview": "पूर्वावलोकन"
+  },
+  "auth": {
+    "welcome_back": "वापसी पर स्वागत है, {{name}}!",
+    "welcome": "स्वागत है"
+  },
+  "web": {
+    "auth": {
+      "continueWithGoogle": "Google के साथ जारी रखें",
+      "signupWithGoogle": "Google के साथ साइन अप करें",
+      "googleFailed": "Google प्रमाणीकरण विफल रहा",
+      "googleNotConfigured": "Google साइन-इन कॉन्फ़िगर नहीं है।"
+    },
+    "upload": {
+      "imageUploaded": "छवि सफलतापूर्वक अपलोड हो गई",
+      "uploadFailed": "छवि अपलोड करने में विफल",
+      "hideUrl": "URL छुपाएं",
+      "enterUrl": "URL पेस्ट करें",
+      "imageUrlPlaceholder": "https://images.unsplash.com/...",
+      "tapToChangePhoto": "अपलोड करने के लिए क्लिक करें या ड्रॉप करें",
+      "uploadCoverImage": "अपलोड करने के लिए ड्रैग, पेस्ट या क्लिक करें"
+    }
+  }
+}

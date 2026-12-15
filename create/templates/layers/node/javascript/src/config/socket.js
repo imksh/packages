@@ -1,29 +1,75 @@
 import { Server as SocketIOServer } from "socket.io";
+import { verifyToken } from "../utils/jwt.js";
 import logger from "../utils/logger.js";
 let io;
 const userSocketMap = {};
+const extractCookieToken = (cookieHeader) => {
+  if (!cookieHeader) return undefined;
+  const match = cookieHeader
+    .split(";")
+    .map((c) => c.trim())
+    .find((c) => c.startsWith("token="));
+  return match ? decodeURIComponent(match.slice("token=".length)) : undefined;
+};
 const initializeSocket = (server) => {
+  const allowedOrigins = [
+    process.env.CLIENT_URL,
+    "http://localhost:3000",
+    "http://localhost:5173",
+  ].filter(Boolean);
   io = new SocketIOServer(server, {
     cors: {
-      origin: ["http://localhost:5173"],
+      origin: allowedOrigins,
       credentials: true,
     },
   });
-  io.on("connection", (socket) => {
-    const userId = socket.handshake.auth.userId;
-    if (!userId) {
-      logger.warn("No userId, disconnecting socket");
-      socket.disconnect();
-      return;
+
+  // Authenticate socket connections via JWT token (handshake.auth.token or cookie) or fallback userId
+  io.use((socket, next) => {
+    const authToken =
+      socket.handshake.auth?.token ||
+      extractCookieToken(socket.handshake.headers?.cookie);
+    if (authToken) {
+      const decoded = verifyToken(authToken);
+      const decodedUserId = decoded?.id || decoded?._id;
+      if (decodedUserId) {
+        socket.data.userId = String(decodedUserId);
+      }
     }
+    if (!socket.data.userId && socket.handshake.auth?.userId) {
+      socket.data.userId = String(socket.handshake.auth.userId);
+    }
+    if (!socket.data.userId) {
+      logger.warn("Unauthenticated socket connection rejected");
+      return next(new Error("Unauthorized"));
+    }
+    if (socket.handshake.auth?.tenantId) {
+      socket.data.tenantId = String(socket.handshake.auth.tenantId);
+    }
+    return next();
+  });
+  io.on("connection", (socket) => {
+    const userId = socket.data.userId;
+    const tenantId = socket.data.tenantId;
     logger.info(`Socket connected: ${socket.id} (User: ${userId})`);
     if (!userSocketMap[userId]) {
       userSocketMap[userId] = new Set();
     }
     userSocketMap[userId].add(socket.id);
+    socket.join(`user:${userId}`);
+    if (tenantId) {
+      socket.join(`tenant:${tenantId}`);
+    }
+    socket.on("join:tenant", (nextTenantId) => {
+      if (nextTenantId) {
+        socket.join(`tenant:${nextTenantId}`);
+      }
+    });
     socket.on("disconnect", (reason) => {
-      if (!userId) return;
-      userSocketMap[userId].delete(socket.id);
+      userSocketMap[userId]?.delete(socket.id);
+      if (userSocketMap[userId]?.size === 0) {
+        delete userSocketMap[userId];
+      }
       logger.info(`Socket disconnected: ${socket.id} (Reason: ${reason})`);
     });
   });
@@ -34,6 +80,14 @@ export const getIO = () => {
     throw new Error("Socket.IO has not been initialized yet");
   }
   return io;
+};
+export const emitToUser = (userId, event, payload) => {
+  if (!io || !userId) return;
+  io.to(`user:${userId}`).emit(event, payload);
+};
+export const emitToTenant = (tenantId, event, payload) => {
+  if (!io || !tenantId) return;
+  io.to(`tenant:${tenantId}`).emit(event, payload);
 };
 const getReceiverSocketIds = (userId) =>
   userSocketMap[userId] ? Array.from(userSocketMap[userId]) : [];

@@ -1,16 +1,22 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { IoClose } from "react-icons/io5";
-import { useUiStore } from "../../store/useUiStore";
-import { navigation } from "../../config/navigation";
-import { Moon, Sun } from "lucide-react";
-import appConfig from "../../config/appConfig";
-import { motion, AnimatePresence } from "framer-motion";
-import useWindowSize from "../../hooks/useWindowSize";
-import { useAuthStore } from "../../store/useAuthStore";
+import { ChevronDown, ChevronUp, Moon, Sun } from "lucide-react";
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
 import { CiLogout } from "react-icons/ci";
+import { motion, AnimatePresence } from "framer-motion";
+import { useUiStore } from "../../store/useUiStore";
+import { navigation, type NavChildItem, type NavItem } from "../../config/navigation";
+import appConfig from "../../config/appConfig";
+import useWindowSize from "../../hooks/useWindowSize";
+import { useAuthStore } from "../../store/useAuthStore";
+
+const isRouteActive = (pathname: string, path?: string) => {
+  if (!path) return false;
+  return path === "/" ? pathname === "/" : pathname.startsWith(path);
+};
 
 const Sidebar = () => {
   const { open, close, collapsed, toggleCollapsed, theme, toggleTheme } =
@@ -21,13 +27,62 @@ const Sidebar = () => {
   const router = useRouter();
   const isMobile = width < 1024; // lg breakpoint
 
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+
   const showSidebar = !isMobile || open;
+
+  // Auto-expand parent group when a nested route is active
+  useEffect(() => {
+    navigation.forEach((item) => {
+      if (item.children?.some((child) => isRouteActive(pathname, child.path))) {
+        setOpenMenus((prev) =>
+          prev[item.title] ? prev : { ...prev, [item.title]: true },
+        );
+      }
+    });
+  }, [pathname]);
+
+  const toggleMenu = (title: string) => {
+    setOpenMenus((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
+
+  const canViewItem = (item: {
+    allowedRoles?: string[];
+    hiddenForRoles?: string[];
+  }) => {
+    const orgRole = user?.orgRole;
+    const isUserAdmin =
+      user?.role === "ADMIN" ||
+      user?.role === "APP_ADMIN" ||
+      orgRole === "OWNER" ||
+      orgRole === "ADMIN";
+
+    if (item.hiddenForRoles) {
+      if (
+        isUserAdmin &&
+        (item.hiddenForRoles.includes("OWNER") ||
+          item.hiddenForRoles.includes("ADMIN"))
+      ) {
+        return false;
+      }
+      if (orgRole && item.hiddenForRoles.includes(orgRole)) {
+        return false;
+      }
+    }
+
+    if (!item.allowedRoles) return true;
+    if (user?.role === "ADMIN" || user?.role === "APP_ADMIN") return true;
+    if (!orgRole) return true;
+    return item.allowedRoles.includes(orgRole);
+  };
 
   const handleLogout = async () => {
     await logout();
     close();
     router.replace("/login");
   };
+
+  const visibleNavigation = navigation.filter((item) => canViewItem(item));
 
   return (
     <>
@@ -62,17 +117,19 @@ const Sidebar = () => {
             `}
           >
             {/* Header */}
-            <div className="h-16 border-b border-base-300 flex items-center justify-between px-5">
+            <div
+              className={`h-16 border-b border-base-300 flex items-center justify-between ${collapsed ? "px-3 justify-center" : "px-5"}`}
+            >
               <div className="flex items-center gap-3">
                 {appConfig.app.logo ? (
                   <img
                     src={appConfig.app.logo}
                     alt=""
-                    className="w-8 h-8 rounded-lg"
+                    className="w-8 h-8 rounded-lg shrink-0"
                   />
                 ) : (
                   <div className="flex items-center">
-                    <div className="bg-primary w-8 h-8 rounded-lg flex items-center justify-center text-primary-content font-bold">
+                    <div className="bg-primary w-8 h-8 rounded-lg flex items-center justify-center text-primary-content font-bold shrink-0">
                       {appConfig.app.name.charAt(0)}
                     </div>
                   </div>
@@ -85,7 +142,7 @@ const Sidebar = () => {
               </div>
 
               <button
-                className={`btn btn-sm btn-circle btn-ghost md:hidden ${collapsed ? "hidden" : ""}`}
+                className={`btn btn-sm btn-circle btn-ghost lg:hidden ${collapsed ? "hidden" : ""}`}
                 onClick={close}
               >
                 <IoClose size={20} />
@@ -97,26 +154,136 @@ const Sidebar = () => {
               className="flex-1 overflow-y-auto p-2.5 space-y-1"
               data-lenis-prevent
             >
-              {navigation.map((item) => {
+              {visibleNavigation.map((item: NavItem) => {
                 const Icon = item.icon;
-                const isActive =
-                  item.path === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.path);
+                const visibleChildren: NavChildItem[] = (
+                  item.children || []
+                ).filter((c) => canViewItem(c));
+                const hasChildren = visibleChildren.length > 0;
+
+                if (hasChildren) {
+                  const isMenuOpen = Boolean(openMenus[item.title]);
+                  const hasActiveChild = visibleChildren.some((child) =>
+                    isRouteActive(pathname, child.path),
+                  );
+
+                  return (
+                    <div key={item.title} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleMenu(item.title)}
+                        title={collapsed ? item.title : ""}
+                        aria-expanded={isMenuOpen}
+                        className={`w-full flex items-center rounded-box h-12 transition-colors ${
+                          hasActiveChild
+                            ? "bg-primary/15 text-primary font-semibold"
+                            : "hover:bg-base-300 text-base-content"
+                        } ${
+                          collapsed
+                            ? "justify-center gap-1 px-1.5"
+                            : "gap-3 px-4"
+                        }`}
+                      >
+                        <Icon size={18} className="shrink-0" />
+                        {!collapsed && (
+                          <span className="font-medium whitespace-nowrap flex-1 text-left truncate">
+                            {item.title}
+                          </span>
+                        )}
+                        {isMenuOpen ? (
+                          <ChevronUp
+                            size={collapsed ? 13 : 16}
+                            className="shrink-0 opacity-75"
+                          />
+                        ) : (
+                          <ChevronDown
+                            size={collapsed ? 13 : 16}
+                            className="shrink-0 opacity-75"
+                          />
+                        )}
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isMenuOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2, ease: "easeInOut" }}
+                            className="overflow-hidden"
+                          >
+                            <div
+                              className={
+                                collapsed
+                                  ? "flex flex-col items-center gap-1 py-1 bg-base-300/40 rounded-box"
+                                  : "pl-3 ml-4 border-l border-base-300 space-y-1 py-0.5"
+                              }
+                            >
+                              {visibleChildren.map((child) => {
+                                const ChildIcon = child.icon;
+                                const isChildActive = isRouteActive(
+                                  pathname,
+                                  child.path,
+                                );
+
+                                return (
+                                  <Link
+                                    key={child.path}
+                                    href={child.path}
+                                    onClick={isMobile ? close : undefined}
+                                    title={collapsed ? child.title : ""}
+                                    className={`flex items-center rounded-box transition-colors ${
+                                      isChildActive
+                                        ? "bg-primary text-primary-content"
+                                        : "hover:bg-base-300 text-base-content/85"
+                                    } ${
+                                      collapsed
+                                        ? "w-10 h-9 justify-center px-0"
+                                        : "gap-2.5 px-3 py-2.5 text-sm"
+                                    }`}
+                                  >
+                                    {ChildIcon ? (
+                                      <ChildIcon
+                                        size={15}
+                                        className="shrink-0"
+                                      />
+                                    ) : (
+                                      <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                                    )}
+                                    {!collapsed && (
+                                      <span className="font-medium whitespace-nowrap truncate">
+                                        {child.title}
+                                      </span>
+                                    )}
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                }
+
+                const targetPath = item.path || "/";
+                const isActive = isRouteActive(pathname, targetPath);
 
                 return (
                   <Link
-                    key={item.path}
-                    href={item.path}
+                    key={targetPath}
+                    href={targetPath}
                     onClick={isMobile ? close : undefined}
                     title={collapsed ? item.title : ""}
-                    className={`flex items-center gap-3 rounded-box px-4 py-3 h-12 transition-colors
-                      ${isActive ? "bg-primary text-primary-content" : "hover:bg-base-300"}
-                      ${collapsed ? "justify-center px-0" : ""}`}
+                    className={`flex items-center gap-3 rounded-box px-4 py-3 h-12 transition-colors ${
+                      isActive
+                        ? "bg-primary text-primary-content"
+                        : "hover:bg-base-300"
+                    } ${collapsed ? "justify-center px-0" : ""}`}
                   >
-                    <Icon size={18} className={`shrink-0 ${collapsed ? "mr-auto" : ""}`} />
+                    <Icon size={18} className="shrink-0" />
                     {!collapsed && (
-                      <span className="font-medium whitespace-nowrap">
+                      <span className="font-medium whitespace-nowrap truncate">
                         {item.title}
                       </span>
                     )}

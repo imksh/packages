@@ -17,6 +17,10 @@ export const authService = {
       email,
       password,
     }),
+  googleLogin: (idToken) =>
+    api.post("/auth/google", {
+      idToken,
+    }),
   getMe: () => api.get("/auth/me"),
   updateMe: (data) => api.put("/auth/me", data),
   logout: () => api.post("/auth/logout"),

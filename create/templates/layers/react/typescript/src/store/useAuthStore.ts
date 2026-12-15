@@ -1,17 +1,22 @@
 import { create } from "zustand";
 import { authService } from "../services/authService";
+import { initializeSocket, disconnectSocket } from "../services/socketService";
+import { useNotificationStore } from "./useNotificationStore";
 
 export interface User {
-  _id: string;
+  id?: string;
+  _id?: string;
   name: string;
   email: string;
   phone?: string;
   role: string;
   orgRole?: string;
   avatar?: {
+    id?: string;
     url?: string;
-    publicId?: string;
-  };
+    key?: string;
+    provider?: string;
+  } | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -27,7 +32,18 @@ interface ApiErrorResponse {
 
 const getErrorMessage = (err: unknown): string => {
   const apiErr = err as ApiErrorResponse;
-  return apiErr.response?.data?.message || apiErr.message || "An unexpected error occurred";
+  return (
+    apiErr.response?.data?.message ||
+    apiErr.message ||
+    "An unexpected error occurred"
+  );
+};
+
+const connectRealtime = (user?: User | null) => {
+  const userId = user?.id || user?._id;
+  if (!userId) return;
+  initializeSocket(String(userId));
+  useNotificationStore.getState().listenForSocketEvents();
 };
 
 export interface AuthState {
@@ -36,8 +52,15 @@ export interface AuthState {
   isCheckingAuth: boolean;
   error: string | null;
   sendOtp: (email: string) => Promise<boolean>;
-  signup: (name: string, email: string, password: string, otp: string, role?: string) => Promise<boolean>;
+  signup: (
+    name: string,
+    email: string,
+    password: string,
+    otp: string,
+    role?: string,
+  ) => Promise<boolean>;
   login: (email: string, password: string) => Promise<boolean>;
+  googleLogin: (idToken: string) => Promise<boolean>;
   getMe: () => Promise<void>;
   updateProfile: (updates: Partial<User> | FormData) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -65,17 +88,29 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  signup: async (name: string, email: string, password: string, otp: string, role = "user") => {
+  signup: async (
+    name: string,
+    email: string,
+    password: string,
+    otp: string,
+    role = "user",
+  ) => {
     set({ loading: true, error: null });
     try {
-      const { data } = await authService.signup(name, email, password, otp, role);
-      if (data.token) {
-        localStorage.setItem("token", data.token);
+      const { data } = await authService.signup(
+        name,
+        email,
+        password,
+        otp,
+        role,
+      );
+      const token = data.data?.token || data.token;
+      const user: User | null = data.data?.user || data.data || null;
+      if (token) {
+        localStorage.setItem("token", token);
       }
-      set({
-        user: data.data,
-        loading: false,
-      });
+      set({ user, loading: false });
+      connectRealtime(user);
       return true;
     } catch (err: unknown) {
       set({
@@ -92,13 +127,36 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const { data } = await authService.login(email, password);
-      if (data.token) {
-        localStorage.setItem("token", data.token);
+      const token = data.data?.token || data.token;
+      const user: User | null = data.data?.user || data.data || null;
+      if (token) {
+        localStorage.setItem("token", token);
       }
+      set({ user, loading: false });
+      connectRealtime(user);
+      return true;
+    } catch (err: unknown) {
       set({
-        user: data.data,
+        error: getErrorMessage(err),
         loading: false,
       });
+      return false;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  googleLogin: async (idToken: string) => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await authService.googleLogin(idToken);
+      const token = data.data?.token || data.token;
+      const user: User | null = data.data?.user || data.data || null;
+      if (token) {
+        localStorage.setItem("token", token);
+      }
+      set({ user, loading: false });
+      connectRealtime(user);
       return true;
     } catch (err: unknown) {
       set({
@@ -115,7 +173,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isCheckingAuth: true });
     try {
       const { data } = await authService.getMe();
-      set({ user: data.data, isCheckingAuth: false });
+      const user: User | null = data.data || null;
+      set({ user, isCheckingAuth: false });
+      connectRealtime(user);
     } catch {
       set({ isCheckingAuth: false });
     } finally {
@@ -147,6 +207,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       // ignore errors — cookie may already be expired
     } finally {
       localStorage.removeItem("token");
+      disconnectSocket();
       set({ loading: false });
     }
     set({
@@ -155,4 +216,3 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
   },
 }));
-

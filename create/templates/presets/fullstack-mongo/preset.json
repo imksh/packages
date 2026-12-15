@@ -1,0 +1,22 @@
+{
+  "description": "Full Stack: Next.js client + Node.js Express & MongoDB server + React Native mobile (JavaScript)",
+  "layers": [
+    {
+      "layer": "next/base",
+      "dest": "client"
+    },
+    {
+      "layer": "next/javascript",
+      "dest": "client"
+    },
+    {
+      "layer": "node/javascript",
+      "dest": "server"
+    },
+    {
+      "layer": "react-native/base",
+      "dest": "mobile"
+    }
+  ],
+  "overrides": "overrides/"
+}

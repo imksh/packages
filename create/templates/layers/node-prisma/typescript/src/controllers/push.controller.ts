@@ -3,10 +3,20 @@ import { prisma } from "../config/prisma.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { SuccessResponse } from "../utils/SuccessResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { sendPushToUser } from "../utils/pushHelper.js";
+import { emitToUser } from "../config/socket.js";
+
+export const getVapidPublicKey = asyncHandler(
+  async (_req: Request, res: Response) => {
+    SuccessResponse(res, 200, "VAPID public key", {
+      publicKey: process.env.VAPID_PUBLIC_KEY || "",
+    });
+  },
+);
 
 export const subscribe = asyncHandler(async (req: Request, res: Response) => {
   const subscription = req.body;
-  const userId = req.user?._id || req.user?.id;
+  const userId = String(req.user?.id || req.user?._id || "");
 
   if (!subscription) {
     throw new ApiError(400, "Invalid subscription payload");
@@ -82,3 +92,29 @@ export const unsubscribe = asyncHandler(async (req: Request, res: Response) => {
 
   SuccessResponse(res, 200, "Unsubscribed.");
 });
+
+export const sendTestPush = asyncHandler(
+  async (req: Request, res: Response) => {
+    const userId = String(req.user?.id || req.user?._id || "");
+    if (!userId) {
+      throw new ApiError(401, "Not authorized");
+    }
+
+    const title = req.body?.title || "Test Notification";
+    const body =
+      req.body?.body || "Push notifications & Socket.IO are connected!";
+    const url = req.body?.url || "/";
+
+    emitToUser(userId, "notification", {
+      id: Date.now().toString(),
+      title,
+      body,
+      url,
+      createdAt: new Date().toISOString(),
+    });
+
+    await sendPushToUser(userId, title, body, url);
+
+    SuccessResponse(res, 200, "Test notification dispatched");
+  },
+);

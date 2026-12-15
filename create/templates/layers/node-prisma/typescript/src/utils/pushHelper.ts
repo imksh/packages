@@ -1,4 +1,4 @@
-import webpush from "../config/webPush.js";
+import webpush, { isVapidConfigured } from "../config/webPush.js";
 import { Expo, ExpoPushMessage } from "expo-server-sdk";
 import logger from "./logger.js";
 import { prisma } from "../config/prisma.js";
@@ -29,7 +29,7 @@ export const sendPushToUser = async (
     const expoSubs = subscriptions.filter(s => s.type === "EXPO");
 
     // Web Push
-    if (webSubs.length > 0) {
+    if (webSubs.length > 0 && isVapidConfigured) {
       const payload = JSON.stringify({ title, body, url });
       await Promise.allSettled(
         webSubs.map(async (sub) => {

@@ -1,40 +1,69 @@
 import inquirer from 'inquirer';
 
 export async function askTemplate() {
-  const { framework } = await inquirer.prompt([
+  const { category } = await inquirer.prompt([
     {
       type: 'list',
-      name: 'framework',
-      message: 'Which framework would you like to use?',
+      name: 'category',
+      message: 'Which template would you like to use?',
       choices: [
+        { name: 'Full Stack (Next.js + Node.js + React Native)', value: 'fullstack' },
         { name: 'React', value: 'react' },
-        { name: 'Electron', value: 'electron' },
-        { name: 'Node.js', value: 'node' },
-        { name: 'MERN Stack', value: 'mern' },
-        { name: 'React Native', value: 'react-native' },
-        { name: 'MERN + React Native', value: 'mern-react-native' },
         { name: 'Next.js', value: 'next' },
-        { name: 'Fullstack Prisma', value: 'fullstack-prisma' },
+        { name: 'Node.js', value: 'node' },
+        { name: 'React Native', value: 'react-native' },
+        { name: 'Electron', value: 'electron' },
       ],
     },
   ]);
 
-  if (framework === 'react' || framework === 'next' || framework === 'mern' || framework === 'electron') {
+  if (category === 'fullstack') {
+    const { database } = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'database',
+        message: 'Which database / backend ORM would you like to use?',
+        choices: [
+          { name: 'MongoDB (Mongoose + Express)', value: 'mongo' },
+          { name: 'Prisma ORM (Express)', value: 'prisma' },
+        ],
+      },
+    ]);
+
     const { language } = await inquirer.prompt([
       {
         type: 'list',
         name: 'language',
         message: 'Which language would you like to use?',
         choices: [
-          { name: 'JavaScript', value: 'js' },
           { name: 'TypeScript', value: 'ts' },
+          { name: 'JavaScript', value: 'js' },
         ],
       },
     ]);
-    return language === 'ts' ? `${framework}-ts` : framework;
+
+    if (database === 'prisma') {
+      return language === 'ts' ? 'fullstack-prisma' : 'fullstack-prisma-js';
+    }
+    return language === 'ts' ? 'fullstack-mongo-ts' : 'fullstack-mongo';
   }
 
-  if (framework === 'node') {
+  if (category === 'react' || category === 'next' || category === 'electron') {
+    const { language } = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'language',
+        message: 'Which language would you like to use?',
+        choices: [
+          { name: 'TypeScript', value: 'ts' },
+          { name: 'JavaScript', value: 'js' },
+        ],
+      },
+    ]);
+    return language === 'ts' ? `${category}-ts` : category;
+  }
+
+  if (category === 'node') {
     const { variant } = await inquirer.prompt([
       {
         type: 'list',
@@ -52,8 +81,8 @@ export async function askTemplate() {
         name: 'language',
         message: 'Which language would you like to use?',
         choices: [
-          { name: 'JavaScript', value: 'js' },
           { name: 'TypeScript', value: 'ts' },
+          { name: 'JavaScript', value: 'js' },
         ],
       },
     ]);
@@ -63,5 +92,5 @@ export async function askTemplate() {
     return language === 'ts' ? 'node-ts' : 'node';
   }
 
-  return framework;
+  return category;
 }

@@ -41,7 +41,11 @@ export default async function createCommand(projectName, options) {
     'mern-react-native',
     'electron',
     'electron-ts',
-    'fullstack-prisma'
+    'fullstack-mongo',
+    'fullstack-mongo-ts',
+    'fullstack-prisma',
+    'fullstack-prisma-ts',
+    'fullstack-prisma-js',
   ];
   if (!validTemplates.includes(template)) {
     throw new Error(`Invalid template "${template}". Valid templates are: ${validTemplates.join(', ')}`);
@@ -91,8 +95,13 @@ export default async function createCommand(projectName, options) {
     info(`  npm install`);
   }
   
-  if (template === 'mern') {
-    info(`  npm run dev (or follow README in the generated project)\n`);
+  if (template.includes('prisma')) {
+    info(`  npm run db:generate (generate Prisma Client)`);
+    info(`  npm run db:migrate  (run database migrations)`);
+  }
+  if (template.startsWith('fullstack')) {
+    info(`  npm run dev        (run web client & backend server)`);
+    info(`  npm run dev:mobile (run mobile app)\n`);
   } else {
     info(`  npm run dev\n`);
   }

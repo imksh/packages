@@ -3,21 +3,22 @@
   "short_name": "React",
   "description": "A React application built with @imksh/create",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#1d232a",
+  "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "orientation": "any",
   "icons": [
     {
-      "src": "/favicon.ico",
+      "src": "/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/x-icon",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

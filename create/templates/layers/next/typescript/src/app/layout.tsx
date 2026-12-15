@@ -1,15 +1,19 @@
 import React from "react";
+import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
 import Scroll from "../components/common/Scroll";
-import SEO from "../components/common/SEO";
+import AppProviders from "../components/common/AppProviders";
 import "../index.css";
 import appConfig from "../config/appConfig";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: appConfig.app.name,
-  description: "A Next.js starter kit with App Router",
+  description: appConfig.app.description || "A Next.js starter kit with App Router",
   manifest: "/manifest.json",
-  themeColor: "#4f46e5",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({
@@ -32,7 +36,7 @@ export default function RootLayout({
         <div className="min-h-screen bg-base-100 text-base-content font-sans">
           <Toaster position="top-right" />
           <Scroll />
-          
+          <AppProviders />
           {children}
         </div>
       </body>

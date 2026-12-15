@@ -1,5 +1,6 @@
 import { View, ScrollView, TouchableOpacity } from "react-native";
 import { useAuthStore } from "../../store/useAuthStore";
+import { useLanguageStore } from "../../store/useLanguageStore";
 import { useColorScheme } from "nativewind";
 import { Ionicons } from "@expo/vector-icons";
 import { Txt } from "../../components/common/Typography";
@@ -11,6 +12,7 @@ import Switch from "@/components/ui/inputs/Switch";
 const Profile = () => {
   const { user, logout } = useAuthStore();
   const { colorScheme, setColorScheme } = useColorScheme();
+  const { language, setLanguage } = useLanguageStore();
 
   const handleToggleTheme = () => {
     const newTheme = colorScheme === "dark" ? "light" : "dark";
@@ -59,6 +61,25 @@ const Profile = () => {
               <Txt variant="base" className="ml-3 font-semibold">Dark Mode</Txt>
             </View>
             <Switch value={colorScheme === "dark"} onChange={handleToggleTheme} />
+          </View>
+          
+          <View className="flex-row items-center justify-between py-3 border-b border-base-300">
+            <View className="flex-row items-center">
+              <Ionicons 
+                name="language-outline" 
+                size={22} 
+                color={colorScheme === "dark" ? "#fff" : "#000"} 
+              />
+              <Txt t="common.language" variant="base" className="ml-3 font-semibold">Language</Txt>
+            </View>
+            <TouchableOpacity 
+              onPress={() => setLanguage(language === "en" ? "hi" : "en")}
+              className="px-3 py-1.5 bg-base-300 rounded-lg"
+            >
+              <Txt variant="sm" weight="semibold">
+                {language === "en" ? "English" : "हिन्दी"}
+              </Txt>
+            </TouchableOpacity>
           </View>
           
           <View className="flex-row items-center justify-between py-3">

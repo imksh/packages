@@ -2,10 +2,16 @@ import PushSubscription from "../models/pushSubscription.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { SuccessResponse } from "../utils/SuccessResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { sendPushToUser } from "../utils/pushHelper.js";
+import { emitToUser } from "../config/socket.js";
+export const getVapidPublicKey = asyncHandler(async (_req, res) => {
+  SuccessResponse(res, 200, "VAPID public key", {
+    publicKey: process.env.VAPID_PUBLIC_KEY || "",
+  });
+});
 export const subscribe = asyncHandler(async (req, res) => {
   const subscription = req.body;
-  const userId = req.user?._id || req.user?.id; // supports both mongoose and prisma IDs
-
+  const userId = String(req.user?._id || req.user?.id || "");
   if (!subscription) {
     throw new ApiError(400, "Invalid subscription payload");
   }
@@ -19,7 +25,7 @@ export const subscribe = asyncHandler(async (req, res) => {
       expoPushToken: subscription.token,
     });
     if (existingSub) {
-      if (userId && String(existingSub.user) !== String(userId)) {
+      if (userId && String(existingSub.user) !== userId) {
         existingSub.user = userId;
         await existingSub.save();
       }
@@ -35,7 +41,7 @@ export const subscribe = asyncHandler(async (req, res) => {
       endpoint: subscription.endpoint,
     });
     if (existingSub) {
-      if (userId && String(existingSub.user) !== String(userId)) {
+      if (userId && String(existingSub.user) !== userId) {
         existingSub.user = userId;
         await existingSub.save();
       }
@@ -59,4 +65,23 @@ export const unsubscribe = asyncHandler(async (req, res) => {
     endpoint,
   });
   SuccessResponse(res, 200, "Unsubscribed.");
+});
+export const sendTestPush = asyncHandler(async (req, res) => {
+  const userId = String(req.user?._id || req.user?.id || "");
+  if (!userId) {
+    throw new ApiError(401, "Not authorized");
+  }
+  const title = req.body?.title || "Test Notification";
+  const body =
+    req.body?.body || "Push notifications & Socket.IO are connected!";
+  const url = req.body?.url || "/";
+  emitToUser(userId, "notification", {
+    id: Date.now().toString(),
+    title,
+    body,
+    url,
+    createdAt: new Date().toISOString(),
+  });
+  await sendPushToUser(userId, title, body, url);
+  SuccessResponse(res, 200, "Test notification dispatched");
 });

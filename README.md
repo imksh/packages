@@ -8,13 +8,14 @@ These packages are designed to speed up development by providing production-read
 
 ## 📦 Packages
 
-| Package | Description | Status |
-|---------|-------------|--------|
-| `@imksh/create` | Create React, Node, MERN and Next.js projects from production-ready templates. | 🚧 In Development |
-| `@imksh/ui` | Reusable React UI components built with Tailwind CSS & DaisyUI. | Planned |
-| `@imksh/icons` | Custom SVG icon library. | Planned |
-| `@imksh/utils` | Common JavaScript and Node.js utility functions. | Planned |
-| `@imksh/config` | Shared ESLint, Prettier and configuration packages. | Planned |
+| Package | Version | Description | Status |
+|---------|---------|-------------|--------|
+| `@imksh/create` | `1.0.35` | A production-ready CLI for scaffolding modern applications (React, Next.js, Node.js, MERN, Prisma). | ✅ Published |
+| `@imksh/editor` | `1.0.19` | A modern, reusable Lexical-based rich text editor for React. | ✅ Published |
+| `@imksh/ui` | — | Reusable UI components workspace. | 🚧 In Development |
+| `@imksh/icons` | — | Custom SVG icon library. | Planned |
+| `@imksh/utils` | — | Common JavaScript and Node.js utility functions. | Planned |
+| `@imksh/config` | — | Shared ESLint, Prettier and configuration packages. | Planned |
 
 ---
 
@@ -23,10 +24,8 @@ These packages are designed to speed up development by providing production-read
 ```text
 .
 ├── create/
+├── editor/
 ├── ui/
-├── icons/
-├── utils/
-├── config/
 └── README.md
 ```
 
@@ -34,12 +33,13 @@ These packages are designed to speed up development by providing production-read
 
 ## 🛠 Tech Stack
 
-- JavaScript
+- JavaScript / TypeScript
 - Node.js
 - React
+- Lexical
 - Tailwind CSS
 - DaisyUI
-- Vite
+- Vite / tsup
 - npm CLI
 
 ---

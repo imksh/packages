@@ -7,20 +7,31 @@ import { SuccessResponse } from "../utils/SuccessResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 
 const toSafeUser = (user: unknown): Record<string, unknown> => {
-  const safeUser: Record<string, unknown> = { ...((user as Record<string, unknown>) || {}) };
+  const safeUser: Record<string, unknown> = {
+    ...((user as Record<string, unknown>) || {}),
+  };
   delete safeUser.password;
   return safeUser;
 };
 
 export const signup = asyncHandler(async (req: Request, res: Response) => {
-  const { name, email, phone, password } = req.body;
+  const { name, email, phone, password, otp } = req.body;
   if (!email || !password || !name) {
     throw new ApiError(400, "All fields are required.");
   }
-  const newUser = await authService.signup({ name, email, phone, password });
+  const newUser = await authService.signup({
+    name,
+    email,
+    phone,
+    password,
+    otp,
+  });
   const token = await generateToken(newUser, res);
   const safeUser = toSafeUser(newUser);
-  SuccessResponse(res, 201, "Registration Successful", { user: safeUser, token });
+  SuccessResponse(res, 201, "Registration Successful", {
+    user: safeUser,
+    token,
+  });
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
@@ -49,6 +60,17 @@ export const getMe = asyncHandler(async (req: Request, res: Response) => {
   SuccessResponse(res, 200, "User Authenticated", safeUser);
 });
 
+export const genSignupOtp = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { email } = req.body;
+    if (!email) {
+      throw new ApiError(400, "Email is required.");
+    }
+    await authService.generateSignupOtp(email);
+    SuccessResponse(res, 200, "Signup Otp sent successfully");
+  },
+);
+
 export const genOtp = asyncHandler(async (req: Request, res: Response) => {
   const { email } = req.body;
   if (!email) {
@@ -68,18 +90,35 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
   SuccessResponse(res, 200, "Otp verified successfully");
 });
 
-export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
-  const { newPassword } = req.body;
-  const userId = String(req.user?.id || req.user?._id || "");
-  if (!newPassword) {
-    throw new ApiError(400, "All fields are required.");
-  }
-  if (!userId) {
-    throw new ApiError(401, "Not authorized");
-  }
-  await authService.resetPassword({ id: userId }, newPassword);
-  SuccessResponse(res, 200, "Password updated successfully");
-});
+export const resetPassword = asyncHandler(
+  async (req: Request, res: Response) => {
+    const newPassword = req.body.newPassword || req.body.password;
+    const userId = String(req.user?.id || req.user?._id || "");
+    if (!newPassword) {
+      throw new ApiError(400, "All fields are required.");
+    }
+    if (!userId) {
+      throw new ApiError(401, "Not authorized");
+    }
+    await authService.resetPassword({ id: userId }, newPassword);
+    SuccessResponse(res, 200, "Password updated successfully");
+  },
+);
+
+export const changePassword = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { oldPassword, newPassword } = req.body;
+    const userId = String(req.user?.id || req.user?._id || "");
+    if (!newPassword) {
+      throw new ApiError(400, "New password is required.");
+    }
+    if (!userId) {
+      throw new ApiError(401, "Not authorized");
+    }
+    await authService.changePassword(userId, oldPassword || "", newPassword);
+    SuccessResponse(res, 200, "Password changed successfully");
+  },
+);
 
 export const updateMe = asyncHandler(async (req: Request, res: Response) => {
   const { name, phone } = req.body;
@@ -96,6 +135,21 @@ export const updateMe = asyncHandler(async (req: Request, res: Response) => {
   SuccessResponse(res, 200, "Profile updated successfully", safeUser);
 });
 
+export const savePushToken = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { token } = req.body;
+    if (!token) {
+      throw new ApiError(400, "Token is required.");
+    }
+    const userId = String(req.user?.id || req.user?._id || "");
+    if (!userId) {
+      throw new ApiError(401, "Not authorized");
+    }
+    await authService.savePushToken(userId, token);
+    SuccessResponse(res, 200, "Push token saved successfully");
+  },
+);
+
 export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
   const { idToken } = req.body;
   if (!idToken) {
@@ -104,5 +158,8 @@ export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
   const user = await authService.googleLogin(idToken);
   const token = await generateToken(user, res);
   const safeUser = toSafeUser(user);
-  SuccessResponse(res, 200, "Google Login successfully", { user: safeUser, token });
+  SuccessResponse(res, 200, "Google Login successfully", {
+    user: safeUser,
+    token,
+  });
 });

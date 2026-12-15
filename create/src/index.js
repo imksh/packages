@@ -24,7 +24,7 @@ program
   .argument("<project-name>", "Name of the project")
   .option(
     "-t, --template <template>",
-    "Template to use (react, react-ts, node, node-ts, node-prisma, node-prisma-ts, mern, mern-ts, next, next-ts, react-native, mern-react-native, electron, electron-ts, fullstack-prisma)",
+    "Template to use (fullstack-mongo-ts, fullstack-mongo, fullstack-prisma, fullstack-prisma-js, react, react-ts, next, next-ts, node, node-ts, node-prisma, node-prisma-ts, react-native, electron, electron-ts)",
   )
   .option("--skip-install", "Skip installing dependencies")
   .option("--no-git", "Skip initializing a git repository")

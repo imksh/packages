@@ -5,8 +5,9 @@ export interface IUser extends Document {
   email: string;
   phone?: string;
   avatar?: {
-    publicId?: string;
+    key?: string;
     url?: string;
+    provider?: "UPLOADTHING" | "CLOUDINARY";
   };
   password?: string;
   role: "user" | "admin" | "other";
@@ -34,11 +35,15 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
     },
     avatar: {
-      publicId: {
+      key: {
         type: String,
       },
       url: {
         type: String,
+      },
+      provider: {
+        type: String,
+        enum: ["UPLOADTHING", "CLOUDINARY"],
       },
     },
     password: {

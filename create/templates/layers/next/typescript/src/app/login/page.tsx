@@ -1,34 +1,39 @@
 "use client";
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Mail,
-  Lock,
-  User,
-  Eye,
-  EyeOff,
-  ArrowLeft,
-  GraduationCap,
-} from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, Sparkles } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import Loading from "../../components/common/Loading";
+import GoogleAuthButton from "../../components/common/GoogleAuthButton";
+import appConfig from "../../config/appConfig";
 
 const Login = () => {
   const router = useRouter();
-  const { login, signup, sendOtp, loading, isCheckingAuth, error, user } = useAuthStore();
+  const { login, signup, sendOtp, loading, isCheckingAuth, error, user } =
+    useAuthStore();
 
-  const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "", otp: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    otp: "",
+  });
   const [otpSent, setOtpSent] = useState(false);
+
+  useEffect(() => {
+    if (!isCheckingAuth && user) {
+      router.replace("/");
+    }
+  }, [isCheckingAuth, user, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let ok;
+    let ok: boolean;
     if (mode === "login") {
       ok = await login(form.email, form.password);
       if (ok) router.push("/");
@@ -50,20 +55,19 @@ const Login = () => {
   return (
     <div className="min-h-dvh w-screen bg-base-100 text-base-content flex items-center justify-center p-4 font-sans">
       <div className="relative w-full max-w-md">
-        {/* Card */}
         <div className="bg-base-200/80 backdrop-blur-md border border-base-300 rounded-3xl p-8 shadow-2xl">
           {/* Logo & title */}
           <div className="flex flex-col items-center gap-2 mb-8">
             <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/20 flex items-center justify-center text-2xl shadow-inner text-primary font-bold">
-              <GraduationCap size={24} />
+              <Sparkles size={24} />
             </div>
             <h1 className="text-2xl font-black tracking-tight">
               {mode === "login" ? "Welcome back" : "Create account"}
             </h1>
             <p className="text-xs text-base-content/50 text-center">
               {mode === "login"
-                ? "Sign in to continue your learning journey"
-                : "Join LMS and start learning the MERN stack"}
+                ? `Sign in to continue to ${appConfig.app.name}`
+                : `Join ${appConfig.app.name} to get started`}
             </p>
           </div>
 
@@ -102,13 +106,12 @@ const Login = () => {
           {/* Error */}
           {error && (
             <div className="alert alert-error alert-soft rounded-2xl text-xs mb-4 p-3 border border-error/20">
-              ⚠️ {error}
+              {error}
             </div>
           )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Name — signup only */}
             {mode === "signup" && (
               <label className="input input-bordered rounded-2xl flex items-center gap-2 bg-base-100 border-base-300 focus-within:border-primary transition-colors">
                 <User size={16} className="text-base-content/40 shrink-0" />
@@ -124,7 +127,6 @@ const Login = () => {
               </label>
             )}
 
-            {/* Email */}
             <label className="input input-bordered rounded-2xl flex items-center gap-2 bg-base-100 border-base-300 focus-within:border-primary transition-colors">
               <Mail size={16} className="text-base-content/40 shrink-0" />
               <input
@@ -138,7 +140,6 @@ const Login = () => {
               />
             </label>
 
-            {/* Password */}
             <label className="input input-bordered rounded-2xl flex items-center gap-2 bg-base-100 border-base-300 focus-within:border-primary transition-colors">
               <Lock size={16} className="text-base-content/40 shrink-0" />
               <input
@@ -160,7 +161,6 @@ const Login = () => {
               </button>
             </label>
 
-            {/* OTP Input - only visible when OTP is sent during signup */}
             {mode === "signup" && otpSent && (
               <label className="input input-bordered rounded-2xl flex items-center gap-2 bg-base-100 border-base-300 focus-within:border-primary transition-colors">
                 <Lock size={16} className="text-base-content/40 shrink-0" />
@@ -176,7 +176,6 @@ const Login = () => {
               </label>
             )}
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
@@ -193,6 +192,13 @@ const Login = () => {
               )}
             </button>
           </form>
+
+          {/* Divider + Google OAuth */}
+          <div className="divider text-xs text-base-content/40 my-5">OR</div>
+          <GoogleAuthButton
+            isLogin={mode === "login"}
+            onSuccess={() => router.push("/")}
+          />
 
           {/* Footer note */}
           <p className="text-center text-xs text-base-content/40 mt-6">

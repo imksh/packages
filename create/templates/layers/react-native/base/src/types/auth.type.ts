@@ -6,8 +6,10 @@ export interface User {
   phone?: string;
   role: string;
   avatar?: {
+    id?: string;
     url?: string;
-    publicId?: string;
+    key?: string;
+    provider?: string;
   };
   createdAt?: string;
   updatedAt?: string;

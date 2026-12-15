@@ -105,6 +105,7 @@ export default function LoginScreen() {
             <Image src={logo} height={40} width={40} />
           </View>
           <Txt
+            t={mode === "login" ? "auth.welcome" : "auth.signup"}
             variant="xl"
             className="text-2xl mb-1 text-center"
             numberOfLines={1}

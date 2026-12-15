@@ -70,7 +70,12 @@ export async function composeTemplate(presetName, targetDir, projectName) {
       overwrite: true, // later layers intentionally overwrite earlier ones
       filter: (src) => {
         const basename = path.basename(src);
-        return basename !== ".DS_Store" && basename !== "node_modules" && basename !== ".git";
+        return (
+          basename !== ".DS_Store" &&
+          basename !== "node_modules" &&
+          basename !== ".git" &&
+          basename !== "package-lock.json"
+        );
       },
     });
   }
@@ -83,7 +88,12 @@ export async function composeTemplate(presetName, targetDir, projectName) {
         overwrite: true,
         filter: (src) => {
           const basename = path.basename(src);
-          return basename !== ".DS_Store" && basename !== "node_modules" && basename !== ".git";
+          return (
+            basename !== ".DS_Store" &&
+            basename !== "node_modules" &&
+            basename !== ".git" &&
+            basename !== "package-lock.json"
+          );
         },
       });
     }
@@ -123,13 +133,16 @@ async function postProcess(targetDir, projectName) {
 }
 
 async function renameGitignores(dir) {
-  // Only rename top-level _gitignore → .gitignore.
-  // Sub-package _gitignore files (client/_gitignore, server/_gitignore)
-  // are intentionally kept as _gitignore so npm doesn't strip them,
-  // matching the original template behavior.
-  const gitignoreSrc = path.join(dir, "_gitignore");
-  if (fs.existsSync(gitignoreSrc)) {
-    await fs.rename(gitignoreSrc, path.join(dir, ".gitignore"));
+  // Recursively rename all _gitignore → .gitignore so git properly
+  // ignores node_modules, build artifacts, and env files in all workspaces (root, client, server, mobile).
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory() && entry.name !== "node_modules" && entry.name !== ".git") {
+      await renameGitignores(full);
+    } else if (entry.name === "_gitignore") {
+      await fs.rename(full, path.join(dir, ".gitignore"));
+    }
   }
 }
 

@@ -1,9 +1,14 @@
 import express from "express";
-import { subscribe, unsubscribe } from "../controllers/push.controller.js";
+import {
+  getVapidPublicKey,
+  subscribe,
+  unsubscribe,
+  sendTestPush,
+} from "../controllers/push.controller.js";
 import { protect } from "../middleware/auth.middleware.js";
 const router = express.Router();
-
-// You can remove protect if you want anonymous users to be able to subscribe
+router.get("/vapid-key", getVapidPublicKey);
 router.post("/subscribe", protect, subscribe);
 router.post("/unsubscribe", unsubscribe);
+router.post("/test", protect, sendTestPush);
 export default router;

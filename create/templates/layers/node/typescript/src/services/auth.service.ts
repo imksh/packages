@@ -5,10 +5,10 @@ import bcrypt from "bcrypt";
 import { generateToken } from "../utils/jwt.js";
 import { sendOtpEmail } from "../utils/emailOtp.js";
 import {
-  uploadSingleToCloudinary,
-  deleteFromCloudinary,
-  type CloudinaryUploadFile,
-} from "../utils/cloudinaryUpload.js";
+  uploadSingleToCloud,
+  deleteFromCloud,
+  type CloudUploadFile,
+} from "../utils/cloudUpload.js";
 import logger from "../utils/logger.js";
 import { ApiError } from "../utils/ApiError.js";
 
@@ -35,7 +35,7 @@ export interface VerifyOtpDTO {
 export interface UpdateProfileDTO {
   name?: string;
   phone?: string;
-  file?: CloudinaryUploadFile;
+  file?: CloudUploadFile;
 }
 
 export interface UserWithSave {
@@ -66,7 +66,7 @@ export const signup = async ({ name, email, phone, password, otp }: SignupDTO) =
     phone,
     role: "user",
     password: hashedPassword,
-    avatar: { url: photoURL, publicId: "" },
+    avatar: { url: photoURL, key: "" },
   });
 
   await existingOtp.deleteOne(); // delete OTP after successful signup
@@ -151,15 +151,19 @@ export const updateProfile = async (
   if (name) user.name = name;
   if (phone) user.phone = phone;
   if (file) {
-    const uploadResult = await uploadSingleToCloudinary(file, {
-      folder: "codelab/avatars",
+    const uploadResult = await uploadSingleToCloud(file, {
+      folder: "avatars",
     });
-    if (user.avatar && user.avatar.publicId) {
-      await deleteFromCloudinary(user.avatar.publicId).catch((err) =>
-        logger.error("Old avatar delete error", err),
-      );
+    if (user.avatar && user.avatar.key) {
+      await deleteFromCloud(user.avatar.key, {
+        provider: user.avatar.provider,
+      }).catch((err) => logger.error("Old avatar delete error", err));
     }
-    user.avatar = { url: uploadResult.url, publicId: uploadResult.publicId };
+    user.avatar = {
+      url: uploadResult.url,
+      key: uploadResult.key,
+      provider: uploadResult.provider,
+    };
   }
   await user.save();
   return user;
@@ -181,6 +185,10 @@ export const savePushToken = async (userId: string, token: string) => {
 };
 
 export const googleLogin = async (idToken: string) => {
+  if (!process.env.GOOGLE_CLIENT_ID) {
+    throw new ApiError(500, "GOOGLE_CLIENT_ID is not configured on the server");
+  }
+
   const ticket = await googleClient.verifyIdToken({
     idToken,
     audience: process.env.GOOGLE_CLIENT_ID,
@@ -194,15 +202,19 @@ export const googleLogin = async (idToken: string) => {
     throw new ApiError(400, "Email not found in Google Token");
   }
 
-  let user = await User.findOne({ email });
+  const normalizedEmail = email.toLowerCase();
+  let user = await User.findOne({ email: normalizedEmail });
   if (!user) {
     user = await User.create({
       name: name || "User",
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       role: "user",
       password: "",
-      avatar: { url: picture || `https://placehold.co/600x400?text=${name?.charAt(0).toUpperCase() || 'U'}`, publicId: "" },
+      avatar: { url: picture || `https://placehold.co/600x400?text=${name?.charAt(0).toUpperCase() || "U"}`, key: "" },
     });
+  } else if (!user.avatar?.url && picture) {
+    user.avatar = { url: picture, key: "" };
+    await user.save();
   }
   return user;
 };

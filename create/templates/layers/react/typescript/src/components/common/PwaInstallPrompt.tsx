@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import usePwaInstall from "../hooks/usePwaInstall";
+import usePwaInstall from "../../hooks/usePwaInstall";
+import appConfig from "../../config/appConfig";
 
-const DISMISS_KEY = "gradify_pwa_dismissed_at";
+const DISMISS_KEY = "pwa_install_dismissed_at";
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const wasDismissedRecently = () => {
@@ -45,22 +46,22 @@ const PwaInstallPrompt = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 w-[min(92vw,360px)] rounded-2xl border border-(--border-color) bg-(--card-bg) p-4 shadow-lg">
-      <p className="text-sm text-(--text-secondary)">
-        Install Gradify for faster access and offline-ready learning.
+    <div className="fixed bottom-5 right-5 z-50 w-[min(92vw,360px)] rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xl">
+      <p className="text-sm font-medium text-base-content">
+        Install {appConfig.app.name} for faster access and offline support.
       </p>
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
           onClick={handleInstall}
-          className="rounded-xl bg-(--color-primary) px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          className="btn btn-primary btn-sm rounded-xl"
         >
           Install App
         </button>
         <button
           type="button"
           onClick={handleDismiss}
-          className="rounded-xl border border-(--border-color) px-3 py-2 text-sm text-(--text-secondary) hover:bg-(--bg-muted)"
+          className="btn btn-ghost btn-sm rounded-xl border border-base-300"
         >
           Not now
         </button>

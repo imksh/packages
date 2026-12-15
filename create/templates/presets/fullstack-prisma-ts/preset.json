@@ -1,0 +1,22 @@
+{
+  "description": "Full Stack: Next.js client + Node.js Express & Prisma ORM server + React Native mobile (TypeScript)",
+  "layers": [
+    {
+      "layer": "next/base",
+      "dest": "client"
+    },
+    {
+      "layer": "next/typescript",
+      "dest": "client"
+    },
+    {
+      "layer": "node-prisma/typescript",
+      "dest": "server"
+    },
+    {
+      "layer": "react-native/base",
+      "dest": "mobile"
+    }
+  ],
+  "overrides": "overrides/"
+}

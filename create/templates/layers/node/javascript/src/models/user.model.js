@@ -17,11 +17,15 @@ const userSchema = new mongoose.Schema(
       type: String,
     },
     avatar: {
-      publicId: {
+      key: {
         type: String,
       },
       url: {
         type: String,
+      },
+      provider: {
+        type: String,
+        enum: ["UPLOADTHING", "CLOUDINARY"],
       },
     },
     password: {

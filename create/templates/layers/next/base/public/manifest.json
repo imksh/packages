@@ -1,21 +1,25 @@
 {
-  "name": "IMKSH Next.js App",
-  "short_name": "IMKSH App",
-  "description": "Next.js App Router template with PWA support",
+  "name": "My App",
+  "short_name": "My App",
+  "description": "Next.js App Router template with PWA & Web Push support",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "theme_color": "#2563eb",
+  "orientation": "any",
   "icons": [
     {
       "src": "/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

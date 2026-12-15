@@ -1,4 +1,9 @@
+import type { ReactNode } from "react";
 import { Text, TextProps, TextStyle } from "react-native";
+import i18n from "i18next";
+import { useLanguageStore } from "../../store/useLanguageStore";
+import type { TxKeyPath, TranslationParams } from "../../i18n/types";
+
 export const FontFamily = {
   regular: "InterRegular",
   medium: "InterMedium",
@@ -29,13 +34,36 @@ export type TxtVariant =
   | "h4";
 
 export interface TxtProps extends TextProps {
+  /** Translation key path (e.g. 'common.save', 'auth.login') */
+  t?: TxKeyPath;
+  /** Parameters for dynamic interpolation and pluralization */
+  params?: TranslationParams;
+  /** Typography variant */
   variant?: TxtVariant;
+  /** Ergonomic alias for variant (e.g. size="sm") */
+  size?: TxtVariant;
   color?: string;
   align?: "auto" | "left" | "right" | "center" | "justify";
   weight?: "normal" | "medium" | "bold" | "semibold" | "black";
+  children?: ReactNode;
+  className?: string;
 }
 
-export const Txt = ({
+const warnedKeys = new Set<string>();
+
+function reportMissingKey(key: string, fallback?: any) {
+  if (!__DEV__ || warnedKeys.has(key)) return;
+  warnedKeys.add(key);
+  console.warn(
+    `[i18n] Missing translation key: "${key}". Fallback used: "${typeof fallback === "string" ? fallback : "(none)"}"`
+  );
+}
+
+/**
+ * Base Typography component — handles styling, font family mapping, NativeWind classes.
+ * Completely decoupled from i18n subscriptions for zero overhead on static text.
+ */
+const BaseTxt = ({
   variant = "base",
   color,
   align,
@@ -182,4 +210,52 @@ export const Txt = ({
       {children}
     </Text>
   );
+};
+
+/**
+ * Translated Typography wrapper — only mounted when `t` prop is provided.
+ * Subscribes to centralized language state and resolves translation with fallback.
+ */
+const TranslatedTxt = ({
+  t,
+  params,
+  children,
+  ...props
+}: TxtProps & { t: TxKeyPath }) => {
+  // Subscribes only to language changes; zero re-renders during normal scrolling
+  useLanguageStore((s) => s.language);
+
+  const exists = i18n.exists(t);
+  let content: ReactNode = children;
+
+  if (exists) {
+    content = i18n.t(t, {
+      ...params,
+      defaultValue: typeof children === "string" ? children : undefined,
+    });
+  } else {
+    reportMissingKey(t, children);
+    if (children !== undefined && children !== null) {
+      content = children;
+    } else {
+      content = __DEV__ ? `[MISSING: ${t}]` : t;
+    }
+  }
+
+  return <BaseTxt {...props}>{content}</BaseTxt>;
+};
+
+/**
+ * Main Typography Component:
+ * - If `t` is passed: renders reactive translation with fallback.
+ * - If `t` is omitted: renders standard typography with zero i18n overhead.
+ */
+export const Txt = ({ t, size, variant, ...props }: TxtProps) => {
+  const resolvedVariant = variant || size || "base";
+
+  if (t) {
+    return <TranslatedTxt t={t} variant={resolvedVariant} {...props} />;
+  }
+
+  return <BaseTxt variant={resolvedVariant} {...props} />;
 };

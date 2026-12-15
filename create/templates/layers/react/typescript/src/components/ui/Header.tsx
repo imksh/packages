@@ -67,17 +67,20 @@ const Header = () => {
 
           {/* Center: Dynamic Navigation */}
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-            {navigation.map((item) => (
-              <Link 
-                key={item.path}
-                to={item.path} 
-                className={`hover:text-primary transition-colors ${
-                  location === item.path ? "text-white font-bold" : "text-white/80"
-                }`}
-              >
-                {item.title}
-              </Link>
-            ))}
+            {navigation.map((item) => {
+              const targetPath = item.path || item.children?.[0]?.path || "/";
+              return (
+                <Link
+                  key={item.title}
+                  to={targetPath}
+                  className={`hover:text-primary transition-colors ${
+                    location === targetPath ? "text-white font-bold" : "text-white/80"
+                  }`}
+                >
+                  {item.title}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right */}
@@ -139,18 +142,21 @@ const Header = () => {
             >
               <div className="p-4 space-y-2">
                 {/* Dynamic Navigation Links */}
-                {navigation.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsMobilemenuOpen(false)}
-                    className={`block px-4 py-3 rounded-xl hover:bg-white/10 transition-colors font-semibold ${
-                      location === item.path ? "bg-white/15 text-white" : "text-white/80"
-                    }`}
-                  >
-                    {item.title}
-                  </Link>
-                ))}
+                {navigation.map((item) => {
+                  const targetPath = item.path || item.children?.[0]?.path || "/";
+                  return (
+                    <Link
+                      key={item.title}
+                      to={targetPath}
+                      onClick={() => setIsMobilemenuOpen(false)}
+                      className={`block px-4 py-3 rounded-xl hover:bg-white/10 transition-colors font-semibold ${
+                        location === targetPath ? "bg-white/15 text-white" : "text-white/80"
+                      }`}
+                    >
+                      {item.title}
+                    </Link>
+                  );
+                })}
 
                 {/* Theme Toggle */}
                 <button

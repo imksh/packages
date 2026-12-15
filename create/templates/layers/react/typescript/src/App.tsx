@@ -4,25 +4,33 @@ import { Toaster } from "react-hot-toast";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 import Scroll from "./components/common/Scroll";
 import Loading from "./components/common/Loading";
-import useLenis from "./hooks/useLenis";
+import PwaInstallPrompt from "./components/common/PwaInstallPrompt";
 import { useAuthStore } from "./store/useAuthStore";
+import { useUiStore } from "./store/useUiStore";
+import { useNotificationStore } from "./store/useNotificationStore";
 import NotFound from "./components/common/NotFound";
 import Unauthorized from "./components/common/Unauthorized";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
-import PublicLayout from "./components/layout/PublicLayout";
 import SidebarLayout from "./components/layout/SidebarLayout";
 
 const App = () => {
   const { getMe, isCheckingAuth } = useAuthStore();
-
-  // Initialize Lenis smooth scroll
-  // useLenis();
+  const theme = useUiStore((s) => s.theme);
+  const syncPushStatus = useNotificationStore((s) => s.syncPushStatus);
 
   useEffect(() => {
-    getMe();
-  }, []);
+    void getMe();
+    void syncPushStatus();
+  }, [getMe, syncPushStatus]);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+  }, [theme]);
 
   if (isCheckingAuth) {
     return (
@@ -36,12 +44,9 @@ const App = () => {
     <div className="min-h-screen bg-base-100 text-base-content">
       <Toaster position="top-right" />
       <Scroll />
+      <PwaInstallPrompt />
       <Routes>
         <Route path="/" element={<Home />} />
-
-        {/* <Route element={<PublicLayout />}>
-          <Route path="/" element={<Home />} />
-        </Route> */}
 
         {/* Auth Page Routes */}
         <Route path="/login" element={<Login />} />
@@ -56,6 +61,7 @@ const App = () => {
           }
         >
           <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
 
         {/* Fallback Route */}

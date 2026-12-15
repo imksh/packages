@@ -46,20 +46,33 @@ imksh create my-app --template next --skip-install
 
 ## Available Templates
 
-- `react`: Vite, React, React Router, Axios, TailwindCSS, Lucide.
-- `react-ts`: Same as `react`, but with TypeScript.
-- `node`: Express, security middlewares, separated `app.js`/`index.js` architecture, custom colorized logger, JWT, Rate Limiter, Socket.io scaffolding, web-push subscriptions, SMTP OTP mailer, and Cloudinary uploads.
-- `node-ts`: Same as `node`, but with TypeScript, global request type extensions (`src/types/express.d.ts`), and powered by `tsx` (TypeScript Execute) runtime.
-- `node-prisma`: Node.js template with Prisma ORM setup, mapping relational models for Users, OTPs, and push subscriptions.
-- `node-prisma-ts`: Same as `node-prisma`, but with TypeScript and `tsx` configuration.
-- `mern`: Full-stack React client + Express/Node server incorporating the new modular structure.
-- `mern-ts`: Full-stack React client (TS) + Express/Node server (TS) incorporating the new modular structure.
-- `next`: Next.js App Router boilerplate.
-- `next-ts`: Next.js App Router boilerplate with TypeScript.
+### Full Stack (Next.js + Node.js + React Native)
+- `fullstack-mongo-ts`: Next.js client (TypeScript) + Express/MongoDB server (TypeScript) + Expo React Native mobile.
+- `fullstack-mongo`: Next.js client (JavaScript) + Express/MongoDB server (JavaScript) + Expo React Native mobile.
+- `fullstack-prisma`: Next.js client (TypeScript) + Express/Prisma ORM server (TypeScript) + Expo React Native mobile.
+- `fullstack-prisma-js`: Next.js client (JavaScript) + Express/Prisma ORM server (JavaScript) + Expo React Native mobile.
+
+### Frontend
+- `next-ts`: Next.js App Router boilerplate with TypeScript, TailwindCSS, Lucide, and Zustand.
+- `next`: Next.js App Router boilerplate with JavaScript.
+- `react-ts`: React (TypeScript) with Vite, TailwindCSS, React Router, and Lucide.
+- `react`: React (JavaScript) with Vite, TailwindCSS, React Router, and Lucide.
+
+### Backend
+- `node-ts`: Node.js Express + MongoDB (TypeScript) powered by `tsx` runtime.
+- `node`: Node.js Express + MongoDB (JavaScript).
+- `node-prisma-ts`: Node.js Express + Prisma ORM (TypeScript).
+- `node-prisma`: Node.js Express + Prisma ORM (JavaScript).
+
+### Mobile & Desktop
 - `react-native`: Expo React Native template with NativeWind, Zustand, and React Navigation.
-- `mern-react-native`: Full-stack Expo React Native client + Express/Node server.
-- `electron`: Electron + React boilerplate.
 - `electron-ts`: Electron + React boilerplate with TypeScript.
+- `electron`: Electron + React boilerplate with JavaScript.
+
+### Legacy Templates
+- `mern`: Legacy React client + Express/Node server (JavaScript).
+- `mern-ts`: Legacy React client (TS) + Express/Node server (TS).
+- `mern-react-native`: Full-stack Expo React Native client + Express/Node server.
 
 ## Adding Templates
 

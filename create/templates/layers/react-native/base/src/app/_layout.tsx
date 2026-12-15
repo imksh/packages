@@ -4,6 +4,7 @@ import Toast from "react-native-toast-message";
 import { useAuthStore } from "../store/useAuthStore";
 import { useColorScheme } from "nativewind";
 import { Colors } from "../constants/Colors";
+import { initI18n } from "../i18n";
 import "./global.css";
 import Loading from "@/components/common/Loading";
 import BiometricLock from "@/components/ui/BiometricLock";
@@ -44,6 +45,9 @@ export default function RootLayout() {
   }, [fontsLoaded, fontError]);
 
   useEffect(() => {
+    // Initialize i18n stored language
+    initI18n().catch(() => {});
+
     // Load cached user quickly, then fetch fresh in background
     loadCachedUser().then(() => {
       getMe().catch(() => {});

@@ -6,7 +6,7 @@ import { useUiStore } from "../../store/useUiStore";
 const SidebarLayout = ({ children }) => {
   const { headerTitle, headerActions } = useUiStore();
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-dvh overflow-hidden">
       <Sidebar />
 
       <div className="flex flex-1 flex-col overflow-hidden">
