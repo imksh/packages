@@ -20,6 +20,7 @@ const TabLayout = () => {
           {...props}
           showCenterButton={false}
           onCenterButtonPress={() => {}}
+          profileUrl={user?.avatar?.url ?? null}
         />
       )}
       screenOptions={{

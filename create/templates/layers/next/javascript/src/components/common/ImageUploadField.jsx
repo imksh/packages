@@ -16,8 +16,8 @@ import { useLanguageStore } from "../../store/useLanguageStore";
 import { translate } from "../../i18n/translate";
 import { toast } from "../../utils/toast";
 import {
-  buildAttachmentFormData,
   getUploadErrorMessage,
+  prepareCompressedAttachmentFormData,
   resolveUploadMimeType,
   unwrapUploadAttachmentResponse,
 } from "../../utils/uploadHelper";
@@ -29,10 +29,8 @@ export const ImageUploadField = ({
   helperText,
   imageUrl,
   onChangeImage,
-  folder = "general_uploads",
+  folder,
   tag,
-  provider,
-  endpoint = "/upload",
   accept = DEFAULT_ACCEPT,
   maxSizeMb = 5,
   allowUrlInput = true,
@@ -83,9 +81,10 @@ export const ImageUploadField = ({
     if (!resolvedMime.startsWith("image/") && !hasImageExt) {
       return "Please select a valid image file (PNG, JPG, WebP, or GIF).";
     }
-    const maxBytes = maxSizeMb * 1024 * 1024;
-    if (file.size > maxBytes) {
-      return `Image size exceeds ${maxSizeMb} MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB selected).`;
+    const rawLimitMb = Math.max(25, maxSizeMb);
+    const maxRawBytes = rawLimitMb * 1024 * 1024;
+    if (file.size > maxRawBytes) {
+      return `Image size exceeds ${rawLimitMb} MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB selected).`;
     }
     return null;
   };
@@ -108,13 +107,29 @@ export const ImageUploadField = ({
     const controller = new AbortController();
     abortControllerRef.current = controller;
     try {
-      const formData = buildAttachmentFormData({
-        file,
-        folder,
-        tag,
-        provider,
-      });
-      const res = await api.post(endpoint, formData, {
+      const maxDim = shape === "circle" ? 1024 : 1600;
+      const { formData, file: preparedFile } =
+        await prepareCompressedAttachmentFormData({
+          file,
+          folder,
+          tag,
+          compression: {
+            maxWidth: maxDim,
+            maxHeight: maxDim,
+            maxSizeBytes: shape === "circle" ? 400 * 1024 : 600 * 1024,
+          },
+        });
+      if (preparedFile.size > maxSizeMb * 1024 * 1024) {
+        const sizeErr = `Compressed image still exceeds ${maxSizeMb} MB limit (${(preparedFile.size / (1024 * 1024)).toFixed(1)} MB).`;
+        setInlineError(sizeErr);
+        toast.error(
+          translate("common.validationError", "Validation Error"),
+          sizeErr,
+        );
+        updateLocalPreview(null);
+        return;
+      }
+      const res = await api.post("/upload", formData, {
         transformRequest: (data, headers) => {
           if (headers && typeof headers.delete === "function") {
             headers.delete("Content-Type");
@@ -130,9 +145,9 @@ export const ImageUploadField = ({
         },
       });
       const parsed = unwrapUploadAttachmentResponse(res.data, {
-        name: file.name,
-        mimeType: file.type,
-        size: file.size,
+        name: preparedFile.name,
+        mimeType: preparedFile.type,
+        size: preparedFile.size,
       });
       const raw = res.data;
       const payload =
@@ -242,6 +257,8 @@ export const ImageUploadField = ({
       void uploadFile(file);
       return;
     }
+
+    // Fallback when dragging an image URL from another browser tab/page
     const droppedUrl =
       e.dataTransfer?.getData("text/uri-list") ||
       e.dataTransfer?.getData("text/plain") ||
@@ -440,7 +457,7 @@ export const ImageUploadField = ({
                   className="btn btn-xs btn-outline border-base-300 gap-1"
                 >
                   <Eye className="w-3 h-3" />
-                  {translate("common.preview", "Preview")}
+                  Preview
                 </button>
                 <button
                   type="button"
@@ -496,6 +513,7 @@ export const ImageUploadField = ({
                 className="w-full h-full object-cover"
               />
 
+              {/* Drag-over replacement overlay */}
               {isDragging && !isUploading && (
                 <div className="pointer-events-none absolute inset-0 bg-primary/80 text-primary-content flex flex-col items-center justify-center gap-1.5 backdrop-blur-xs">
                   <Upload className="w-6 h-6" />
@@ -505,6 +523,7 @@ export const ImageUploadField = ({
                 </div>
               )}
 
+              {/* Uploading Progress Overlay */}
               {isUploading && (
                 <div className="absolute inset-0 bg-base-100/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 px-6">
                   <div className="w-full max-w-xs space-y-1.5 text-center">
@@ -529,6 +548,7 @@ export const ImageUploadField = ({
                 </div>
               )}
 
+              {/* Hover Action Controls */}
               {!isUploading && !isDragging && !disabled && (
                 <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
@@ -637,4 +657,3 @@ export const ImageUploadField = ({
     </div>
   );
 };
-export default ImageUploadField;

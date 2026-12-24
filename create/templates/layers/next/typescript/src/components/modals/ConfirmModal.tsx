@@ -8,6 +8,7 @@ import {
   FaCircleCheck,
   FaCircleXmark,
 } from "react-icons/fa6";
+import { useModalBackHandler } from "../../hooks/useModalBackHandler";
 
 const variants: Record<
   "warning" | "error" | "success" | "info",
@@ -66,6 +67,8 @@ const ConfirmModal = ({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) => {
+  useModalBackHandler(open, onCancel);
+
   useEffect(() => {
     if (!open || !closeOnEsc) return;
 

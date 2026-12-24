@@ -16,8 +16,8 @@ import { useLanguageStore } from "../../store/useLanguageStore";
 import { translate } from "../../i18n/translate";
 import { toast } from "../../utils/toast";
 import {
-  buildAttachmentFormData,
   getUploadErrorMessage,
+  prepareCompressedAttachmentFormData,
   resolveUploadMimeType,
   unwrapUploadAttachmentResponse,
 } from "../../utils/uploadHelper";
@@ -29,10 +29,8 @@ export interface ImageUploadFieldProps {
   helperText?: string;
   imageUrl: string;
   onChangeImage: (url: string, attachmentId: string | null) => void;
-  folder?: string;
-  tag?: string;
-  provider?: "uploadthing" | "cloudinary";
-  endpoint?: string;
+  folder: string;
+  tag: string;
   accept?: string;
   maxSizeMb?: number;
   allowUrlInput?: boolean;
@@ -51,10 +49,8 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
   helperText,
   imageUrl,
   onChangeImage,
-  folder = "general_uploads",
+  folder,
   tag,
-  provider,
-  endpoint = "/upload",
   accept = DEFAULT_ACCEPT,
   maxSizeMb = 5,
   allowUrlInput = true,
@@ -110,9 +106,10 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     if (!resolvedMime.startsWith("image/") && !hasImageExt) {
       return "Please select a valid image file (PNG, JPG, WebP, or GIF).";
     }
-    const maxBytes = maxSizeMb * 1024 * 1024;
-    if (file.size > maxBytes) {
-      return `Image size exceeds ${maxSizeMb} MB limit (${(
+    const rawLimitMb = Math.max(25, maxSizeMb);
+    const maxRawBytes = rawLimitMb * 1024 * 1024;
+    if (file.size > maxRawBytes) {
+      return `Image size exceeds ${rawLimitMb} MB limit (${(
         file.size /
         (1024 * 1024)
       ).toFixed(1)} MB selected).`;
@@ -144,8 +141,32 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     abortControllerRef.current = controller;
 
     try {
-      const formData = buildAttachmentFormData({ file, folder, tag, provider });
-      const res = await api.post<unknown>(endpoint, formData, {
+      const maxDim = shape === "circle" ? 1024 : 1600;
+      const { formData, file: preparedFile } =
+        await prepareCompressedAttachmentFormData({
+          file,
+          folder,
+          tag,
+          compression: {
+            maxWidth: maxDim,
+            maxHeight: maxDim,
+            maxSizeBytes: shape === "circle" ? 400 * 1024 : 600 * 1024,
+          },
+        });
+      if (preparedFile.size > maxSizeMb * 1024 * 1024) {
+        const sizeErr = `Compressed image still exceeds ${maxSizeMb} MB limit (${(
+          preparedFile.size /
+          (1024 * 1024)
+        ).toFixed(1)} MB).`;
+        setInlineError(sizeErr);
+        toast.error(
+          translate("common.validationError", "Validation Error"),
+          sizeErr,
+        );
+        updateLocalPreview(null);
+        return;
+      }
+      const res = await api.post<unknown>("/upload", formData, {
         transformRequest: (data, headers) => {
           if (headers && typeof headers.delete === "function") {
             headers.delete("Content-Type");
@@ -162,9 +183,9 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
       });
 
       const parsed = unwrapUploadAttachmentResponse(res.data, {
-        name: file.name,
-        mimeType: file.type,
-        size: file.size,
+        name: preparedFile.name,
+        mimeType: preparedFile.type,
+        size: preparedFile.size,
       });
 
       const raw = res.data as
@@ -193,7 +214,10 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
       toast.success(
         translate("common.success", "Success"),
         successMessage ||
-          translate("web.upload.imageUploaded", "Image uploaded successfully"),
+          translate(
+            "web.upload.imageUploaded",
+            "Image uploaded successfully",
+          ),
       );
     } catch (err: unknown) {
       const axiosErr = err as { name?: string; code?: string };
@@ -206,7 +230,10 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
         const msg = getUploadErrorMessage(
           err,
           errorMessage ||
-            translate("web.upload.uploadFailed", "Failed to upload image"),
+            translate(
+              "web.upload.uploadFailed",
+              "Failed to upload image",
+            ),
         );
         setInlineError(msg);
         toast.error(translate("common.error", "Error"), msg);
@@ -298,6 +325,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
       return;
     }
 
+    // Fallback when dragging an image URL from another browser tab/page
     const droppedUrl =
       e.dataTransfer?.getData("text/uri-list") ||
       e.dataTransfer?.getData("text/plain") ||
@@ -507,7 +535,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
                   className="btn btn-xs btn-outline border-base-300 gap-1"
                 >
                   <Eye className="w-3 h-3" />
-                  {translate("common.preview", "Preview")}
+                  Preview
                 </button>
                 <button
                   type="button"
@@ -567,6 +595,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
                 className="w-full h-full object-cover"
               />
 
+              {/* Drag-over replacement overlay */}
               {isDragging && !isUploading && (
                 <div className="pointer-events-none absolute inset-0 bg-primary/80 text-primary-content flex flex-col items-center justify-center gap-1.5 backdrop-blur-xs">
                   <Upload className="w-6 h-6" />
@@ -576,6 +605,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
                 </div>
               )}
 
+              {/* Uploading Progress Overlay */}
               {isUploading && (
                 <div className="absolute inset-0 bg-base-100/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 px-6">
                   <div className="w-full max-w-xs space-y-1.5 text-center">
@@ -600,6 +630,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
                 </div>
               )}
 
+              {/* Hover Action Controls */}
               {!isUploading && !isDragging && !disabled && (
                 <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
@@ -718,5 +749,3 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     </div>
   );
 };
-
-export default ImageUploadField;

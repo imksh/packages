@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "../../hooks/useProgressRouter";
 import { useAuthStore } from "../../store/useAuthStore";
 import Loading from "../common/Loading";
 
@@ -11,7 +11,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
   const { user, isCheckingAuth } = useAuthStore();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   useEffect(() => {
     if (!isCheckingAuth) {

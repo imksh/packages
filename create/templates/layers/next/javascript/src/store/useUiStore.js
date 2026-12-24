@@ -76,4 +76,31 @@ export const useUiStore = create((set, get) => ({
     set({
       modalOpen: open,
     }),
+  videoFullscreenActive: false,
+  setVideoFullscreenActive: (active) =>
+    set({
+      videoFullscreenActive: active,
+    }),
+  isNavigating: false,
+  showNavigationLoader: false,
+  pendingPath: null,
+  pendingUrl: null,
+  startNavigation: (targetPath, targetUrl) =>
+    set({
+      isNavigating: true,
+      showNavigationLoader: true,
+      pendingPath: targetPath ?? null,
+      pendingUrl: targetUrl ?? null,
+    }),
+  setShowNavigationLoader: (show) =>
+    set({
+      showNavigationLoader: show,
+    }),
+  finishNavigation: () =>
+    set({
+      isNavigating: false,
+      showNavigationLoader: false,
+      pendingPath: null,
+      pendingUrl: null,
+    }),
 }));

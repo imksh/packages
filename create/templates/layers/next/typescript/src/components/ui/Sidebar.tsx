@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useProgressRouter } from "../../hooks/useProgressRouter";
 import { IoClose } from "react-icons/io5";
 import { ChevronDown, ChevronUp, Moon, Sun } from "lucide-react";
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
@@ -12,6 +13,7 @@ import { navigation, type NavChildItem, type NavItem } from "../../config/naviga
 import appConfig from "../../config/appConfig";
 import useWindowSize from "../../hooks/useWindowSize";
 import { useAuthStore } from "../../store/useAuthStore";
+import { GestureWrapper } from "../common/GestureWrapper";
 
 const isRouteActive = (pathname: string, path?: string) => {
   if (!path) return false;
@@ -19,12 +21,21 @@ const isRouteActive = (pathname: string, path?: string) => {
 };
 
 const Sidebar = () => {
-  const { open, close, collapsed, toggleCollapsed, theme, toggleTheme } =
-    useUiStore();
+  const {
+    open,
+    close,
+    collapsed,
+    toggleCollapsed,
+    theme,
+    toggleTheme,
+    isNavigating,
+    pendingPath,
+  } = useUiStore();
   const { logout, user } = useAuthStore();
   const { width } = useWindowSize();
   const pathname = usePathname();
-  const router = useRouter();
+  const activePathname = isNavigating && pendingPath ? pendingPath : pathname;
+  const router = useProgressRouter();
   const isMobile = width < 1024; // lg breakpoint
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
@@ -34,13 +45,17 @@ const Sidebar = () => {
   // Auto-expand parent group when a nested route is active
   useEffect(() => {
     navigation.forEach((item) => {
-      if (item.children?.some((child) => isRouteActive(pathname, child.path))) {
+      if (
+        item.children?.some((child) =>
+          isRouteActive(activePathname, child.path),
+        )
+      ) {
         setOpenMenus((prev) =>
           prev[item.title] ? prev : { ...prev, [item.title]: true },
         );
       }
     });
-  }, [pathname]);
+  }, [activePathname]);
 
   const toggleMenu = (title: string) => {
     setOpenMenus((prev) => ({ ...prev, [title]: !prev[title] }));
@@ -116,6 +131,12 @@ const Sidebar = () => {
               ${collapsed ? "w-18" : "w-[75%] md:w-[16%] md:max-w-60"}
             `}
           >
+            <GestureWrapper
+              onSwipeLeft={() => {
+                if (isMobile) close();
+              }}
+              className="flex flex-col flex-1 min-h-0"
+            >
             {/* Header */}
             <div
               className={`h-16 border-b border-base-300 flex items-center justify-between ${collapsed ? "px-3 justify-center" : "px-5"}`}
@@ -164,7 +185,7 @@ const Sidebar = () => {
                 if (hasChildren) {
                   const isMenuOpen = Boolean(openMenus[item.title]);
                   const hasActiveChild = visibleChildren.some((child) =>
-                    isRouteActive(pathname, child.path),
+                    isRouteActive(activePathname, child.path),
                   );
 
                   return (
@@ -222,7 +243,7 @@ const Sidebar = () => {
                               {visibleChildren.map((child) => {
                                 const ChildIcon = child.icon;
                                 const isChildActive = isRouteActive(
-                                  pathname,
+                                  activePathname,
                                   child.path,
                                 );
 
@@ -267,7 +288,7 @@ const Sidebar = () => {
                 }
 
                 const targetPath = item.path || "/";
-                const isActive = isRouteActive(pathname, targetPath);
+                const isActive = isRouteActive(activePathname, targetPath);
 
                 return (
                   <Link
@@ -345,6 +366,7 @@ const Sidebar = () => {
                 </button>
               </div>
             </div>
+            </GestureWrapper>
           </motion.aside>
         )}
       </AnimatePresence>

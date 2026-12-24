@@ -53,6 +53,40 @@ const COLOR_STYLES = {
       "border-error/50 shadow-sm ring-1 ring-error/20 bg-gradient-to-br from-base-100 to-error/[0.03]",
   },
 };
+const SIZE_STYLES = {
+  compact: {
+    card: "px-3 py-2 rounded-xl",
+    title: "text-[11px] leading-tight",
+    iconBox: "w-7 h-7 rounded-lg",
+    valueRow: "mt-0.5",
+    value: "text-base md:text-lg leading-tight",
+    bottomRow: "mt-1 text-[11px]",
+  },
+  sm: {
+    card: "px-3 py-2 rounded-xl",
+    title: "text-[11px] leading-tight",
+    iconBox: "w-7 h-7 rounded-lg",
+    valueRow: "mt-0.5",
+    value: "text-base md:text-lg leading-tight",
+    bottomRow: "mt-1 text-[11px]",
+  },
+  md: {
+    card: "p-4 rounded-2xl",
+    title: "text-xs",
+    iconBox: "w-9 h-9 rounded-xl",
+    valueRow: "mt-2",
+    value: "text-2xl md:text-3xl",
+    bottomRow: "mt-2 text-xs",
+  },
+  lg: {
+    card: "p-5 rounded-2xl",
+    title: "text-sm",
+    iconBox: "w-10 h-10 rounded-xl",
+    valueRow: "mt-2.5",
+    value: "text-3xl md:text-4xl",
+    bottomRow: "mt-2.5 text-xs",
+  },
+};
 export const StatsCard = ({
   title,
   value,
@@ -60,6 +94,7 @@ export const StatsCard = ({
   trend,
   icon,
   color = "primary",
+  size = "md",
   percentage,
   badge,
   description,
@@ -69,6 +104,7 @@ export const StatsCard = ({
   className = "",
 }) => {
   const styles = COLOR_STYLES[color] || COLOR_STYLES.primary;
+  const sizeStyles = SIZE_STYLES[size] || SIZE_STYLES.md;
 
   // Support both new `subValue` prop and deprecated `percentage` prop
   const displaySubValue =
@@ -85,7 +121,7 @@ export const StatsCard = ({
     const b = badge;
     return (
       <span
-        className={`badge badge-xs font-medium ${b.variant ? `badge-${b.variant}` : "badge-ghost"}`}
+        className={`badge badge-xs font-medium ${b.variant ? `badge-${b.variant}` : "badge-soft"}`}
       >
         {b.label}
       </span>
@@ -108,48 +144,107 @@ export const StatsCard = ({
       </span>
     );
   };
+  const isCompact = size === "compact" || size === "sm";
   return (
     <div
       onClick={onClick}
-      className={`card bg-base-100 border transition-all duration-200 p-4 rounded-2xl ${onClick ? "cursor-pointer hover:shadow-sm active:scale-[0.99]" : ""} ${active ? styles.activeBorder : "border-base-200 hover:border-base-300"} ${className}`}
+      className={`card bg-base-100 border transition-all duration-200 ${sizeStyles.card} ${onClick ? "cursor-pointer hover:shadow-sm active:scale-[0.99]" : ""} ${active ? styles.activeBorder : "border-base-200 hover:border-base-300"} ${className}`}
     >
-      {/* Top row: Title and Icon */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60 truncate">
-          {title}
-        </span>
-        {icon && (
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${styles.icon}`}
-          >
-            {icon}
+      {isCompact ? (
+        <>
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="min-w-0">
+              <div
+                className={`${sizeStyles.title} font-semibold uppercase tracking-wider text-base-content/60 truncate`}
+              >
+                {title}
+              </div>
+              <div
+                className={`${sizeStyles.valueRow} flex items-baseline gap-1.5 flex-wrap`}
+              >
+                <span
+                  className={`${sizeStyles.value} font-bold tracking-tight text-base-content`}
+                >
+                  {loading ? (
+                    <span className="inline-block h-5 w-10 rounded-md bg-base-300/80 animate-pulse align-middle" />
+                  ) : (
+                    value
+                  )}
+                </span>
+                {displaySubValue !== null && !loading && (
+                  <span className="text-[11px] font-semibold opacity-80">
+                    {displaySubValue}
+                  </span>
+                )}
+                {!loading && renderTrend()}
+              </div>
+            </div>
+            {icon && (
+              <div
+                className={`${sizeStyles.iconBox} flex items-center justify-center shrink-0 ${styles.icon}`}
+              >
+                {icon}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Middle row: Value and optional SubValue/Trend */}
-      <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-        <span className="text-2xl md:text-3xl font-bold tracking-tight text-base-content">
-          {loading ? (
-            <span className="loading loading-spinner loading-sm"></span>
-          ) : (
-            value
+          {(badge || description) && (
+            <div
+              className={`${sizeStyles.bottomRow} flex items-center gap-1.5 text-base-content/60 min-w-0`}
+            >
+              {renderBadge()}
+              {description && <span className="truncate">{description}</span>}
+            </div>
           )}
-        </span>
-        {displaySubValue !== null && !loading && (
-          <span className="text-xs font-semibold opacity-80">
-            {displaySubValue}
-          </span>
-        )}
-        {!loading && renderTrend()}
-      </div>
+        </>
+      ) : (
+        <>
+          {/* Top row: Title and Icon */}
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`${sizeStyles.title} font-semibold uppercase tracking-wider text-base-content/60 truncate`}
+            >
+              {title}
+            </span>
+            {icon && (
+              <div
+                className={`${sizeStyles.iconBox} flex items-center justify-center shrink-0 ${styles.icon}`}
+              >
+                {icon}
+              </div>
+            )}
+          </div>
 
-      {/* Bottom row: Badge and description */}
-      {(badge || description) && (
-        <div className="mt-2 flex items-center gap-1.5 text-xs text-base-content/60 min-w-0">
-          {renderBadge()}
-          {description && <span className="truncate">{description}</span>}
-        </div>
+          {/* Middle row: Value and optional SubValue/Trend */}
+          <div
+            className={`${sizeStyles.valueRow} flex items-baseline gap-2 flex-wrap`}
+          >
+            <span
+              className={`${sizeStyles.value} font-bold tracking-tight text-base-content`}
+            >
+              {loading ? (
+                <span className="inline-block h-7 w-14 rounded-md bg-base-300/80 animate-pulse align-middle" />
+              ) : (
+                value
+              )}
+            </span>
+            {displaySubValue !== null && !loading && (
+              <span className="text-xs font-semibold opacity-80">
+                {displaySubValue}
+              </span>
+            )}
+            {!loading && renderTrend()}
+          </div>
+
+          {/* Bottom row: Badge and description */}
+          {(badge || description) && (
+            <div
+              className={`${sizeStyles.bottomRow} flex items-center gap-1.5 text-base-content/60 min-w-0`}
+            >
+              {renderBadge()}
+              {description && <span className="truncate">{description}</span>}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

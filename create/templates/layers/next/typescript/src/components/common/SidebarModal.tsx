@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoClose } from "react-icons/io5";
 import { useUiStore } from "../../store/useUiStore";
+import { useModalBackHandler } from "../../hooks/useModalBackHandler";
 
 export type SidebarModalSide = "left" | "right";
 
@@ -20,9 +21,14 @@ export interface SidebarModalProps {
   closeOnEsc?: boolean;
   className?: string;
   header?: ReactNode;
+  headerActions?: ReactNode;
+  headerClassName?: string;
   footer?: ReactNode;
   bodyClassName?: string;
   hasBackdrop?: boolean;
+  backdropBlur?: boolean;
+  zIndex?: number | string;
+  showBorder?: boolean;
 }
 
 export const SidebarModal: React.FC<SidebarModalProps> = ({
@@ -36,13 +42,23 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
   showCloseButton = true,
   closeOnBackdrop = true,
   closeOnEsc = true,
+  zIndex = 50,
   className = "",
   header,
+  headerActions,
+  headerClassName = "p-4",
   footer,
   bodyClassName = "p-4 space-y-4",
   hasBackdrop = true,
+  backdropBlur = true,
+  showBorder = true,
 }) => {
   const setModalOpen = useUiStore((state) => state.setModalOpen);
+  const videoFullscreenActive = useUiStore(
+    (state) => state.videoFullscreenActive,
+  );
+
+  useModalBackHandler(isOpen, onClose);
 
   // Sync with global UI store modal state for scroll locking
   useEffect(() => {
@@ -56,17 +72,18 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
 
   // Handle ESC key
   useEffect(() => {
-    if (!isOpen || !closeOnEsc) return;
+    if (!isOpen || !closeOnEsc || videoFullscreenActive) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.stopPropagation();
         onClose();
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, closeOnEsc, onClose]);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isOpen, closeOnEsc, videoFullscreenActive, onClose]);
 
   const slideVariants = {
     hidden: {
@@ -95,15 +112,31 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
   };
 
   const backdropVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.2 } },
-    exit: { opacity: 0, transition: { duration: 0.18 } },
+    hidden: {
+      opacity: 0,
+      ...(backdropBlur ? { backdropFilter: "blur(0px)" } : {}),
+    },
+    visible: {
+      opacity: 1,
+      ...(backdropBlur ? { backdropFilter: "blur(4px)" } : {}),
+      transition: { duration: 0.2, ease: "easeOut" as const },
+    },
+    exit: {
+      opacity: 0,
+      ...(backdropBlur ? { backdropFilter: "blur(0px)" } : {}),
+      transition: { duration: 0.18, ease: "easeIn" as const },
+    },
   };
 
   const content = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div
+          className={`fixed inset-0 ${videoFullscreenActive ? "overflow-visible" : "overflow-hidden"}`}
+          style={{
+            zIndex: videoFullscreenActive ? 10070 : Number(zIndex) || 50,
+          }}
+        >
           {/* Backdrop */}
           {hasBackdrop && (
             <motion.div
@@ -111,7 +144,7 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-black/40"
               onClick={() => {
                 if (closeOnBackdrop) onClose();
               }}
@@ -121,8 +154,8 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
           {/* Sliding Panel */}
           <div
             className={`fixed inset-y-0 ${
-              side === "right" ? "right-0" : "left-0"
-            } max-w-full flex`}
+              side === "right" ? "right-0 justify-end" : "left-0 justify-start"
+            } w-full pointer-events-none flex`}
           >
             <motion.div
               variants={slideVariants}
@@ -130,8 +163,10 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
               animate="visible"
               exit="exit"
               className={`
-                relative h-full flex flex-col bg-base-100 border-base-300 shadow-2xl overflow-hidden
-                ${side === "right" ? "border-l" : "border-r"}
+                pointer-events-auto relative h-full max-w-full flex flex-col bg-base-100 border-base-300 shadow-xl ${
+                  videoFullscreenActive ? "overflow-visible" : "overflow-hidden"
+                }
+                ${showBorder ? (side === "right" ? "border-l" : "border-r") : ""}
                 ${width}
                 ${className}
               `}
@@ -141,7 +176,9 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
               {header ? (
                 <div className="shrink-0">{header}</div>
               ) : title ? (
-                <div className="flex items-center justify-between p-4 border-b border-base-300 bg-base-200/40 shrink-0">
+                <div
+                  className={`flex items-center justify-between border-b border-base-300 bg-base-200/40 shrink-0 ${headerClassName}`}
+                >
                   <div className="flex-1 min-w-0 pr-2">
                     <h2 className="text-base font-bold text-base-content truncate">
                       {title}
@@ -152,16 +189,19 @@ export const SidebarModal: React.FC<SidebarModalProps> = ({
                       </p>
                     )}
                   </div>
-                  {showCloseButton && (
-                    <button
-                      type="button"
-                      className="btn btn-circle btn-sm btn-error btn-soft text-error/70 hover:text-error hover:bg-error/20 hover:shadow-sm hover:rotate-180 transition-transform duration-200"
-                      onClick={onClose}
-                      title="Close"
-                    >
-                      <IoClose size={18} />
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {headerActions}
+                    {showCloseButton && (
+                      <button
+                        type="button"
+                        className="btn btn-circle btn-sm btn-error btn-soft text-error/70 hover:text-error hover:bg-error/20 hover:shadow-sm hover:rotate-180 transition-transform duration-200"
+                        onClick={onClose}
+                        title="Close"
+                      >
+                        <IoClose size={18} />
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : showCloseButton ? (
                 <button

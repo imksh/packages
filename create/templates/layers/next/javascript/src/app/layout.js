@@ -1,7 +1,8 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Toaster } from "react-hot-toast";
 import Scroll from "../components/common/Scroll";
 import AppProviders from "../components/common/AppProviders";
+import { NavigationProgress } from "../components/common/NavigationProgress";
 import "../index.css";
 import appConfig from "../config/appConfig";
 export const metadata = {
@@ -28,6 +29,9 @@ export default function RootLayout({ children }) {
       <body>
         <div className="min-h-screen bg-base-100 text-base-content font-sans">
           <Toaster position="top-right" />
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <Scroll />
           <AppProviders />
           {children}

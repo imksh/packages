@@ -8,6 +8,7 @@ import {
   FaCircleCheck,
   FaCircleXmark,
 } from "react-icons/fa6";
+import { useModalBackHandler } from "../../hooks/useModalBackHandler";
 const variants = {
   warning: {
     icon: FaTriangleExclamation,
@@ -47,6 +48,7 @@ const ConfirmModal = ({
   onConfirm,
   onCancel,
 }) => {
+  useModalBackHandler(open, onCancel);
   useEffect(() => {
     if (!open || !closeOnEsc) return;
     const handleKeyDown = (e) => {

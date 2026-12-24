@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useProgressRouter } from "../../hooks/useProgressRouter";
 import { FiMenu, FiBookOpen } from "react-icons/fi";
 import { Moon, Sun, X, Globe } from "lucide-react";
 import { useUiStore } from "../../store/useUiStore";
@@ -17,10 +18,13 @@ const Header = () => {
     toggleTheme,
     isMobileMenuOpened: isMobileMenuOpen,
     setMobileMenuOpened: setIsMobilemenuOpen,
+    isNavigating,
+    pendingPath,
   } = useUiStore();
   const { user } = useAuthStore();
-  const router = useRouter();
+  const router = useProgressRouter();
   const pathname = usePathname();
+  const activePathname = isNavigating && pendingPath ? pendingPath : pathname;
   const headerRef = useRef(null);
 
   // Close mobile menu on scroll
@@ -80,7 +84,7 @@ const Header = () => {
                 <Link
                   key={item.title}
                   href={targetPath}
-                  className={`hover:text-primary transition-colors ${pathname === targetPath ? "text-white font-bold" : "text-white/80"}`}
+                  className={`hover:text-primary transition-colors ${activePathname === targetPath ? "text-white font-bold" : "text-white/80"}`}
                 >
                   {item.title}
                 </Link>
@@ -166,7 +170,7 @@ const Header = () => {
                       key={item.title}
                       href={targetPath}
                       onClick={() => setIsMobilemenuOpen(false)}
-                      className={`block px-4 py-3 rounded-xl hover:bg-white/10 transition-colors font-semibold ${pathname === targetPath ? "bg-white/15 text-white" : "text-white/80"}`}
+                      className={`block px-4 py-3 rounded-xl hover:bg-white/10 transition-colors font-semibold ${activePathname === targetPath ? "bg-white/15 text-white" : "text-white/80"}`}
                     >
                       {item.title}
                     </Link>

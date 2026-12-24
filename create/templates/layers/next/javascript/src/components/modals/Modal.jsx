@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { IoClose } from "react-icons/io5";
 import { useUiStore } from "../../store/useUiStore";
+import { useModalBackHandler } from "../../hooks/useModalBackHandler";
 const sizes = {
   sm: "max-w-sm",
   md: "max-w-md",
@@ -33,6 +34,7 @@ const Modal = ({
   height,
 }) => {
   const setModalOpen = useUiStore((state) => state.setModalOpen);
+  useModalBackHandler(open, onClose);
   useEffect(() => {
     if (open) {
       setModalOpen(true);

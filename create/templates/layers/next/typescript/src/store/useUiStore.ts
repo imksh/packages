@@ -23,6 +23,15 @@ export interface UiState {
   close: () => void;
   modalOpen: boolean;
   setModalOpen: (open: boolean) => void;
+  videoFullscreenActive: boolean;
+  setVideoFullscreenActive: (active: boolean) => void;
+  isNavigating: boolean;
+  showNavigationLoader: boolean;
+  pendingPath: string | null;
+  pendingUrl: string | null;
+  startNavigation: (targetPath?: string, targetUrl?: string) => void;
+  setShowNavigationLoader: (show: boolean) => void;
+  finishNavigation: () => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
@@ -87,4 +96,25 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   modalOpen: false,
   setModalOpen: (open) => set({ modalOpen: open }),
+  videoFullscreenActive: false,
+  setVideoFullscreenActive: (active) => set({ videoFullscreenActive: active }),
+  isNavigating: false,
+  showNavigationLoader: false,
+  pendingPath: null,
+  pendingUrl: null,
+  startNavigation: (targetPath, targetUrl) =>
+    set({
+      isNavigating: true,
+      showNavigationLoader: true,
+      pendingPath: targetPath ?? null,
+      pendingUrl: targetUrl ?? null,
+    }),
+  setShowNavigationLoader: (show) => set({ showNavigationLoader: show }),
+  finishNavigation: () =>
+    set({
+      isNavigating: false,
+      showNavigationLoader: false,
+      pendingPath: null,
+      pendingUrl: null,
+    }),
 }));

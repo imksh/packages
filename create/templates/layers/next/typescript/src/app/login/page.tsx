@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "../../hooks/useProgressRouter";
 import { Mail, Lock, User, Eye, EyeOff, Sparkles } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import Loading from "../../components/common/Loading";
@@ -8,7 +8,7 @@ import GoogleAuthButton from "../../components/common/GoogleAuthButton";
 import appConfig from "../../config/appConfig";
 
 const Login = () => {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { login, signup, sendOtp, loading, isCheckingAuth, error, user } =
     useAuthStore();
 

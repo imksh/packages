@@ -2,52 +2,148 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "../../hooks/useProgressRouter";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-export const Breadcrumbs = ({ items }) => {
-  const router = useRouter();
+const DEFAULT_MAX_LABEL_CHARS = 50;
+const DEFAULT_MAX_SUBTITLE_CHARS = 32;
+function truncateWithEllipsis(value, maxChars) {
+  if (value.length <= maxChars) {
+    return {
+      text: value,
+      wasTruncated: false,
+    };
+  }
+  return {
+    text: `${value.slice(0, maxChars).trimEnd()}...`,
+    wasTruncated: true,
+  };
+}
+function formatLabel(label, maxChars, isLast = false) {
+  if (typeof label !== "string") {
+    return {
+      node: label,
+    };
+  }
+  const { text, wasTruncated } = truncateWithEllipsis(label, maxChars);
+  return {
+    node: text,
+    fullText: wasTruncated ? label : isLast ? label : undefined,
+  };
+}
+export const Breadcrumbs = ({
+  items,
+  maxLabelChars = DEFAULT_MAX_LABEL_CHARS,
+  maxSubtitleChars = DEFAULT_MAX_SUBTITLE_CHARS,
+}) => {
+  const router = useProgressRouter();
+  const displayEntries =
+    items.length > 4
+      ? [
+          {
+            kind: "item",
+            item: items[0],
+            isLast: false,
+            key: "crumb-0",
+          },
+          {
+            kind: "ellipsis",
+            tooltip: items
+              .slice(1, items.length - 3)
+              .map((hidden) =>
+                typeof hidden.label === "string" ? hidden.label : "",
+              )
+              .filter(Boolean)
+              .join(" / "),
+            key: "crumb-ellipsis",
+          },
+          ...items.slice(-3).map((item, idx) => ({
+            kind: "item",
+            item,
+            isLast: idx === 2,
+            key: `crumb-tail-${idx}`,
+          })),
+        ]
+      : items.map((item, idx) => ({
+          kind: "item",
+          item,
+          isLast: idx === items.length - 1,
+          key: `crumb-${idx}`,
+        }));
   return (
-    <div className="flex items-center gap-1.5 text-sm font-bold text-base-content/50 flex-wrap">
+    <div className="flex items-center gap-1.5 text-sm font-bold text-base-content/55 min-w-0 flex-1 overflow-hidden">
       <button
-        className="btn btn-primary btn-soft btn-square btn-sm mr-1 hidden md:flex"
+        type="button"
         onClick={() => router.back()}
+        aria-label="Go back"
+        className="btn btn-primary btn-soft btn-square btn-sm mr-1 hidden md:flex shrink-0"
       >
-        <ArrowLeft size={18} />
+        <ArrowLeft size={16} />
       </button>
-      {items.map((item, idx) => {
-        const isLast = idx === items.length - 1;
+      {displayEntries.map((entry) => {
+        if (entry.kind === "ellipsis") {
+          return (
+            <React.Fragment key={entry.key}>
+              <span
+                title={entry.tooltip || undefined}
+                aria-label={entry.tooltip || "More breadcrumbs"}
+                className="hidden md:inline-flex items-center px-1 text-base-content/45 select-none"
+              >
+                ...
+              </span>
+              <ChevronRight
+                size={14}
+                className="text-base-content/30 shrink-0 hidden md:block"
+              />
+            </React.Fragment>
+          );
+        }
+        const { item, isLast } = entry;
+        const formattedLabel = formatLabel(item.label, maxLabelChars, isLast);
+        const formattedSubtitle = item.subtitle
+          ? truncateWithEllipsis(item.subtitle, maxSubtitleChars)
+          : null;
         return (
-          <React.Fragment key={idx}>
+          <React.Fragment key={entry.key}>
             {item.path && !isLast ? (
               <Link
                 href={item.path}
                 onClick={item.onClick}
-                className="hover:text-primary transition-colors hidden sm:flex items-center gap-1"
+                title={formattedLabel.fullText}
+                className="hover:text-primary transition-colors hidden md:flex items-center gap-1 whitespace-nowrap"
               >
-                {item.label}
+                {formattedLabel.node}
               </Link>
             ) : item.onClick && !isLast ? (
               <button
                 type="button"
                 onClick={item.onClick}
-                className="hover:text-primary transition-colors hidden sm:flex items-center gap-1"
+                title={formattedLabel.fullText}
+                className="hover:text-primary transition-colors hidden md:flex items-center gap-1 whitespace-nowrap"
               >
-                {item.label}
+                {formattedLabel.node}
               </button>
             ) : (
-              <div className="flex flex-col">
+              <div
+                className={`flex flex-col min-w-0 ${isLast ? "flex-1" : ""}`}
+              >
                 <span
+                  title={formattedLabel.fullText}
                   className={
                     isLast
-                      ? "text-lg md:text-xl font-bold leading-tight text-base-content tracking-tight truncate max-w-[200px] md:max-w-none"
-                      : ""
+                      ? "text-base font-bold leading-tight text-base-content tracking-tight truncate block"
+                      : "whitespace-nowrap"
                   }
                 >
-                  {item.label}
+                  {formattedLabel.node}
                 </span>
-                {item.subtitle && (
-                  <span className="text-xs text-base-content/60 font-normal truncate">
-                    {item.subtitle}
+                {formattedSubtitle && (
+                  <span
+                    title={
+                      formattedSubtitle.wasTruncated ? item.subtitle : undefined
+                    }
+                    className="text-xs text-base-content/60 font-normal truncate"
+                  >
+                    {formattedSubtitle.text}
                   </span>
                 )}
               </div>
@@ -55,7 +151,7 @@ export const Breadcrumbs = ({ items }) => {
             {!isLast && (
               <ChevronRight
                 size={14}
-                className="text-base-content/30 shrink-0 hidden sm:block"
+                className="text-base-content/30 shrink-0 hidden md:block"
               />
             )}
           </React.Fragment>
