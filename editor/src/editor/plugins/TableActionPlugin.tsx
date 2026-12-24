@@ -21,7 +21,7 @@ import {
   AlignLeft, AlignCenter, AlignRight,
   ArrowUpToLine, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine,
   Trash2, SquareDashed
-} from 'lucide-react';
+} from '../icons';
 
 /**
  * Floating table action toolbar.

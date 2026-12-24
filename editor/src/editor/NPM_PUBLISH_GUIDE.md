@@ -25,7 +25,7 @@ npm install -D typescript tsup @types/react @types/react-dom @types/prismjs
 **Dependencies:**
 You need to install the actual editor dependencies.
 ```bash
-npm install lexical @lexical/react @lexical/rich-text @lexical/list @lexical/link @lexical/code @lexical/table @lexical/html @lexical/selection @lexical/utils @lexical/markdown prismjs lucide-react
+npm install lexical @lexical/react @lexical/rich-text @lexical/list @lexical/link @lexical/code @lexical/table @lexical/html @lexical/selection @lexical/utils @lexical/markdown prismjs
 ```
 
 ## 3. Configure `package.json`

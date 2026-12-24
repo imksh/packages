@@ -46,7 +46,7 @@ npm install @imksh/editor
 ```bash
 npm install react react-dom lexical @lexical/react @lexical/rich-text @lexical/list \
   @lexical/link @lexical/code @lexical/table @lexical/html @lexical/selection \
-  @lexical/utils @lexical/markdown prismjs lucide-react
+  @lexical/utils @lexical/markdown prismjs
 ```
 
 ---
@@ -170,13 +170,18 @@ Inject your own icon buttons into the toolbar to the left of the fullscreen togg
 On narrow screens they automatically collapse into the Actions (⚙) dropdown.
 
 ```tsx
-import { Sparkles } from "lucide-react";
 import type { CustomToolbarButton } from "@imksh/editor";
+
+const SparkleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+  </svg>
+);
 
 const customButtons: CustomToolbarButton[] = [
   {
     key: "ai-improve",
-    icon: <Sparkles size={16} />,
+    icon: <SparkleIcon />,
     label: "Improve with AI",   // shown as tooltip + aria-label
     onClick: () => handleAI(),
     active: isAIProcessing,     // highlights button when true

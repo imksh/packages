@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Settings2, Undo2, Redo2, Maximize, Minimize } from 'lucide-react';
+import { Settings2, Undo2, Redo2, Maximize, Minimize } from '../icons';
 import type { RichTextEditorFeatures, CustomToolbarButton } from '../types';
 
 interface ActionsSelectorProps {

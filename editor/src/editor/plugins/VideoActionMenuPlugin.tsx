@@ -9,7 +9,7 @@ import {
 } from 'lexical';
 import { mergeRegister } from '@lexical/utils';
 import { $isVideoNode, type VideoAlignment, ON_VIDEO_DELETE_COMMAND } from '../nodes/VideoNode';
-import { AlignLeft, AlignCenter, AlignRight, Trash2, Video as VideoIcon } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Trash2, Video as VideoIcon } from '../icons';
 import VideoDialog from '../components/VideoDialog';
 
 interface VideoActionMenuPluginProps {

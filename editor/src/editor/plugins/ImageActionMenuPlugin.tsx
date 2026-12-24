@@ -9,7 +9,7 @@ import {
 } from 'lexical';
 import { mergeRegister } from '@lexical/utils';
 import { $isImageNode, type ImageAlignment, ON_IMAGE_DELETE_COMMAND } from '../nodes/ImageNode';
-import { AlignLeft, AlignCenter, AlignRight, Trash2, Image as ImageIcon, Square } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Trash2, Image as ImageIcon, Square } from '../icons';
 import ImageDialog from '../components/ImageDialog';
 
 interface ImageActionMenuPluginProps {

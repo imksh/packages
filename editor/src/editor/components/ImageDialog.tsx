@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '../icons';
 
 interface ImageDialogProps {
   isOpen: boolean;

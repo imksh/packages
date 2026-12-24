@@ -9,7 +9,7 @@ import {
 } from 'lexical';
 import { $isCodeNode } from '@lexical/code';
 import { $findMatchingParent, mergeRegister } from '@lexical/utils';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check } from '../icons';
 import { CODE_LANGUAGES } from '../types';
 
 export default function CodeActionMenuPlugin(): React.ReactElement | null {

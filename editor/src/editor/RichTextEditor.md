@@ -11,7 +11,7 @@ A production-ready, reusable Rich Text Editor component built on **Lexical** for
 ```bash
 npm install lexical @lexical/react @lexical/rich-text @lexical/list @lexical/link \
   @lexical/code @lexical/table @lexical/html @lexical/selection @lexical/utils \
-  @lexical/markdown prismjs lucide-react
+  @lexical/markdown prismjs
 npm install -D @types/prismjs
 ```
 
@@ -123,7 +123,7 @@ Pass an array of custom action buttons that appear in the toolbar **to the left 
 ```ts
 interface CustomToolbarButton {
   key: string;           // Unique React key
-  icon: React.ReactNode; // Icon element — Lucide icon, SVG, emoji, etc.
+  icon: React.ReactNode; // Icon element — SVG, emoji, or any icon library component
   label: string;         // Tooltip text + aria-label
   onClick: () => void;   // Click handler
   active?: boolean;      // Highlights button with primary colour when true
@@ -134,13 +134,18 @@ interface CustomToolbarButton {
 **Example:**
 
 ```tsx
-import { Sparkles } from 'lucide-react';
 import type { CustomToolbarButton } from '@imksh/editor';
+
+const SparkleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+  </svg>
+);
 
 const myButtons: CustomToolbarButton[] = [
   {
     key: 'ai-improve',
-    icon: <Sparkles size={16} />,
+    icon: <SparkleIcon />,
     label: 'Improve with AI',
     onClick: () => handleAIImprove(),
     active: isAIActive,

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Check } from 'lucide-react';
+import { Check } from '../icons';
 import { FONT_SIZES } from '../types';
 
 interface FontSizeSelectorProps {

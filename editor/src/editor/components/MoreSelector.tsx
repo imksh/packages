@@ -4,7 +4,7 @@ import {
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, ListChecks,
   Link2, Unlink, Image, Table, Minus
-} from 'lucide-react';
+} from '../icons';
 import type { ToolbarState, ToolbarActions, RichTextEditorFeatures, BlockType } from '../types';
 
 interface MoreSelectorProps {

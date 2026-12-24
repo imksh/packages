@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Type, Heading1, Heading2, Heading3, TextQuote, CodeXml, List, ListOrdered, ListChecks } from 'lucide-react';
+import { Type, Heading1, Heading2, Heading3, TextQuote, CodeXml, List, ListOrdered, ListChecks } from '../icons';
 import type { BlockType, RichTextEditorFeatures } from '../types';
 
 interface BlockTypeSelectorProps {

@@ -50,7 +50,7 @@ import {
   CodeXml,
   Maximize,
   Minimize,
-} from "lucide-react";
+} from "../icons";
 
 interface ToolbarProps {
   state: ToolbarState;

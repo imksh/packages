@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Plus, Link2, Unlink, Image, Table, Minus } from 'lucide-react';
+import { Plus, Link2, Unlink, Image, Table, Minus } from '../icons';
 import type { RichTextEditorFeatures } from '../types';
 
 interface InsertSelectorProps {

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Bold, Italic, Underline, Strikethrough, Code, Type } from 'lucide-react';
+import { Bold, Italic, Underline, Strikethrough, Code, Type } from '../icons';
 import type { ToolbarState, ToolbarActions, RichTextEditorFeatures } from '../types';
 
 interface StyleSelectorProps {
