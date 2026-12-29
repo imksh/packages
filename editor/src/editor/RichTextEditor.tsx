@@ -25,11 +25,11 @@ import { ListNode, ListItemNode } from '@lexical/list';
 import { LinkNode, AutoLinkNode } from '@lexical/link';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { TableNode, TableCellNode, TableRowNode } from '@lexical/table';
-import { TRANSFORMERS } from '@lexical/markdown';
 
 // ── Custom Nodes ────────────────────────────────────────────────
 import { ImageNode } from './nodes/ImageNode';
 import { VideoNode } from './nodes/VideoNode';
+import { MathNode } from './nodes/MathNode';
 
 // ── Custom Plugins ──────────────────────────────────────────────
 import ToolbarPlugin from './plugins/ToolbarPlugin';
@@ -47,10 +47,13 @@ import CodeActionMenuPlugin from './plugins/CodeActionMenuPlugin';
 import TabEscapePlugin from './plugins/TabEscapePlugin';
 import RootClickPlugin from './plugins/RootClickPlugin';
 import ImperativeHandlePlugin from './plugins/ImperativeHandlePlugin';
+import MathPlugin from './plugins/MathPlugin';
+import PastePlugin from './plugins/PastePlugin';
 
 // ── Utils & Theme ───────────────────────────────────────────────
 import { editorTheme } from './utils/editorTheme';
 import { importHTML } from './utils/htmlSerializer';
+import { EDITOR_TRANSFORMERS } from './utils/markdownTransformers';
 
 // ── Types ───────────────────────────────────────────────────────
 import type {
@@ -154,6 +157,8 @@ function RichTextEditorInner(
     italic = true,
     underline = true,
     strikethrough = true,
+    superscript = true,
+    subscript = true,
     inlineCode = true,
     codeBlock = true,
     headings = true,
@@ -170,6 +175,7 @@ function RichTextEditorInner(
     video = true,
     table = true,
     horizontalRule = true,
+    math = true,
     undoRedo = true,
     customToolbarButtons,
   } = props;
@@ -201,6 +207,8 @@ function RichTextEditorInner(
       italic,
       underline,
       strikethrough,
+      superscript,
+      subscript,
       inlineCode,
       codeBlock,
       headings,
@@ -217,19 +225,20 @@ function RichTextEditorInner(
       video,
       table,
       horizontalRule,
+      math,
       undoRedo,
     }),
     [
-      bold, italic, underline, strikethrough, inlineCode, codeBlock,
+      bold, italic, underline, strikethrough, superscript, subscript, inlineCode, codeBlock,
       headings, fontSize, textColor, highlight, alignment,
       bulletList, numberedList, checkList, blockquote, link,
-      image, video, table, horizontalRule, undoRedo,
+      image, video, table, horizontalRule, math, undoRedo,
     ],
   );
 
   // Build nodes list based on features
   const nodes = useMemo(() => {
-    const nodeList: Array<typeof HeadingNode | typeof QuoteNode | typeof ListNode | typeof ListItemNode | typeof LinkNode | typeof AutoLinkNode | typeof CodeNode | typeof CodeHighlightNode | typeof TableNode | typeof TableCellNode | typeof TableRowNode | typeof HorizontalRuleNode | typeof ImageNode | typeof VideoNode> = [
+    const nodeList: Array<typeof HeadingNode | typeof QuoteNode | typeof ListNode | typeof ListItemNode | typeof LinkNode | typeof AutoLinkNode | typeof CodeNode | typeof CodeHighlightNode | typeof TableNode | typeof TableCellNode | typeof TableRowNode | typeof HorizontalRuleNode | typeof ImageNode | typeof VideoNode | typeof MathNode> = [
       HeadingNode,
       QuoteNode,
       ListNode,
@@ -254,9 +263,12 @@ function RichTextEditorInner(
     if (video !== false) {
       nodeList.push(VideoNode);
     }
+    if (math !== false) {
+      nodeList.push(MathNode);
+    }
 
     return nodeList;
-  }, [link, codeBlock, inlineCode, table, horizontalRule, image, video]);
+  }, [link, codeBlock, inlineCode, table, horizontalRule, image, video, math]);
 
   // Editor initial config
   const initialConfig = useMemo(
@@ -388,8 +400,14 @@ function RichTextEditorInner(
         {/* Horizontal rule */}
         {horizontalRule !== false && <HorizontalRulePlugin />}
 
+        {/* Math expressions */}
+        {math !== false && <MathPlugin />}
+
+        {/* AI / Markdown / HTML Paste normalization */}
+        <PastePlugin />
+
         {/* Markdown shortcuts */}
-        <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
+        <MarkdownShortcutPlugin transformers={EDITOR_TRANSFORMERS} />
 
         {/* Tab indentation */}
         <TabIndentationPlugin />

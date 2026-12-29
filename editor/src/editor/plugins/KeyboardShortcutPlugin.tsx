@@ -1,8 +1,8 @@
-import { useEffect, useCallback } from "react";
+import { useEffect } from "react";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   COMMAND_PRIORITY_HIGH,
-  COMMAND_PRIORITY_LOW,
+  FORMAT_TEXT_COMMAND,
   KEY_TAB_COMMAND,
   KEY_ENTER_COMMAND,
   INDENT_CONTENT_COMMAND,
@@ -16,13 +16,35 @@ import { mergeRegister } from "@lexical/utils";
  * Registers keyboard shortcuts:
  * - Ctrl+B, Ctrl+I, Ctrl+U are handled natively by Lexical
  * - Ctrl+Z, Ctrl+Shift+Z are handled by HistoryPlugin
+ * - Ctrl/Cmd+. for superscript, Ctrl/Cmd+, for subscript
  * - Tab / Shift+Tab for indent/outdent
  */
 export default function KeyboardShortcutPlugin(): null {
   const [editor] = useLexicalComposerContext();
 
   useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      if (event.key === ".") {
+        event.preventDefault();
+        editor.dispatchCommand(FORMAT_TEXT_COMMAND, "superscript");
+      } else if (event.key === ",") {
+        event.preventDefault();
+        editor.dispatchCommand(FORMAT_TEXT_COMMAND, "subscript");
+      }
+    };
+
+    const unregisterRoot = editor.registerRootListener((rootElement, prevRootElement) => {
+      if (prevRootElement) {
+        prevRootElement.removeEventListener("keydown", handleKeyDown);
+      }
+      if (rootElement) {
+        rootElement.addEventListener("keydown", handleKeyDown);
+      }
+    });
+
     return mergeRegister(
+      unregisterRoot,
       // Tab handling
       editor.registerCommand(
         KEY_TAB_COMMAND,

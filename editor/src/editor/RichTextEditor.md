@@ -78,6 +78,8 @@ All features are **enabled by default**. Set any to `false` to remove it from th
 | `italic` | `true` | Italic button |
 | `underline` | `true` | Underline button |
 | `strikethrough` | `true` | Strikethrough button |
+| `superscript` | `true` | Superscript button (`x²`, `Ctrl/Cmd+.`) |
+| `subscript` | `true` | Subscript button (`x₂`, `Ctrl/Cmd+,`) |
 | `inlineCode` | `true` | Inline code button |
 | `codeBlock` | `true` | Code block + language selector |
 | `headings` | `true` | H1, H2, H3, Paragraph block types |
@@ -94,6 +96,7 @@ All features are **enabled by default**. Set any to `false` to remove it from th
 | `video` | `true` | Video insert |
 | `table` | `true` | Table insert + row/column controls |
 | `horizontalRule` | `true` | Horizontal divider |
+| `math` | `true` | Math expression (LaTeX / KaTeX) insert & `$...$` / `$$...$$` support |
 | `undoRedo` | `true` | Undo / Redo |
 
 **Example — Minimal Editor:**

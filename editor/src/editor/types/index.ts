@@ -8,6 +8,8 @@ export interface RichTextEditorFeatures {
   italic?: boolean;
   underline?: boolean;
   strikethrough?: boolean;
+  superscript?: boolean;
+  subscript?: boolean;
   inlineCode?: boolean;
   codeBlock?: boolean;
   headings?: boolean;
@@ -23,6 +25,7 @@ export interface RichTextEditorFeatures {
   image?: boolean;
   table?: boolean;
   horizontalRule?: boolean;
+  math?: boolean;
   undoRedo?: boolean;
   video?: boolean;
 }
@@ -133,6 +136,8 @@ export interface ToolbarState {
   isItalic: boolean;
   isUnderline: boolean;
   isStrikethrough: boolean;
+  isSuperscript: boolean;
+  isSubscript: boolean;
   isCode: boolean;
   blockType: BlockType;
   alignment: ElementAlignment;
@@ -150,6 +155,8 @@ export const INITIAL_TOOLBAR_STATE: ToolbarState = {
   isItalic: false,
   isUnderline: false,
   isStrikethrough: false,
+  isSuperscript: false,
+  isSubscript: false,
   isCode: false,
   blockType: 'paragraph',
   alignment: 'left',
@@ -176,6 +183,7 @@ export interface ToolbarActions {
   insertVideo: (payload: VideoPayload) => void;
   insertTable: (payload: InsertTablePayload) => void;
   insertHorizontalRule: () => void;
+  insertMath: (payload: MathPayload) => void;
   undo: () => void;
   redo: () => void;
   setCodeLanguage: (language: string) => void;
@@ -204,6 +212,11 @@ export interface VideoPayload {
 export interface InsertTablePayload {
   rows: number;
   columns: number;
+}
+
+export interface MathPayload {
+  equation: string;
+  inline?: boolean;
 }
 
 // ─── Plugin Props ────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Bold, Italic, Underline, Strikethrough, Code, Type } from '../icons';
+import { Bold, Italic, Underline, Strikethrough, Superscript, Subscript, Code, Type } from '../icons';
 import type { ToolbarState, ToolbarActions, RichTextEditorFeatures } from '../types';
 
 interface StyleSelectorProps {
@@ -30,14 +30,14 @@ const StyleSelector: React.FC<StyleSelectorProps> = ({
   }, []);
 
   const handleToggle = useCallback(
-    (format: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code') => {
+    (format: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'superscript' | 'subscript' | 'code') => {
       actions.formatText(format);
       // We don't close the dropdown here so the user can toggle multiple styles
     },
     [actions],
   );
 
-  const hasAnyStyle = state.isBold || state.isItalic || state.isUnderline || state.isStrikethrough || state.isCode;
+  const hasAnyStyle = state.isBold || state.isItalic || state.isUnderline || state.isStrikethrough || state.isSuperscript || state.isSubscript || state.isCode;
 
   return (
     <div className="rte-font-size-selector" ref={containerRef}>
@@ -120,6 +120,32 @@ const StyleSelector: React.FC<StyleSelectorProps> = ({
               >
                 <Strikethrough size={16} />
                 <span>Strikethrough</span>
+              </button>
+            )}
+            {features.superscript !== false && (
+              <button
+                type="button"
+                role="option"
+                aria-selected={state.isSuperscript}
+                className={`rte-font-size-option ${state.isSuperscript ? 'rte-font-size-option--active' : ''}`}
+                onClick={() => handleToggle('superscript')}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', padding: '4px 8px', height: 'auto', width: '100%' }}
+              >
+                <Superscript size={16} />
+                <span>Superscript</span>
+              </button>
+            )}
+            {features.subscript !== false && (
+              <button
+                type="button"
+                role="option"
+                aria-selected={state.isSubscript}
+                className={`rte-font-size-option ${state.isSubscript ? 'rte-font-size-option--active' : ''}`}
+                onClick={() => handleToggle('subscript')}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', padding: '4px 8px', height: 'auto', width: '100%' }}
+              >
+                <Subscript size={16} />
+                <span>Subscript</span>
               </button>
             )}
             {features.inlineCode !== false && (

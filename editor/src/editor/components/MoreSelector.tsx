@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
-  MoreHorizontal, Bold, Italic, Underline, Strikethrough, Code, 
+  MoreHorizontal, Bold, Italic, Underline, Strikethrough, Superscript, Subscript, Code, 
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, ListChecks,
-  Link2, Unlink, Image, Table, Minus
+  Link2, Unlink, Image, Table, Minus, Sigma
 } from '../icons';
 import type { ToolbarState, ToolbarActions, RichTextEditorFeatures, BlockType } from '../types';
 
@@ -16,6 +16,7 @@ interface MoreSelectorProps {
   onImageClick: () => void;
   onTableClick: () => void;
   onHorizontalRuleClick: () => void;
+  onMathClick: () => void;
   onBlockTypeChange: (type: BlockType) => void;
 }
 
@@ -28,6 +29,7 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
   onImageClick,
   onTableClick,
   onHorizontalRuleClick,
+  onMathClick,
   onBlockTypeChange
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,7 +47,7 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
 
   const closeDropdown = useCallback(() => setIsOpen(false), []);
 
-  const hasAnyStyle = state.isBold || state.isItalic || state.isUnderline || state.isStrikethrough || state.isCode;
+  const hasAnyStyle = state.isBold || state.isItalic || state.isUnderline || state.isStrikethrough || state.isSuperscript || state.isSubscript || state.isCode;
   const isAlignActive = state.alignment !== 'left';
   const isListActive = state.blockType === 'bullet' || state.blockType === 'number' || state.blockType === 'check';
 
@@ -73,8 +75,8 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
         <div className="rte-font-size-dropdown" style={{ minWidth: '180px', padding: '8px', right: 0, left: 'auto' }} role="menu">
           
           {/* Text Styles */}
-          {(features.bold !== false || features.italic !== false || features.underline !== false || features.strikethrough !== false || features.inlineCode !== false) && (
-            <div style={{ display: 'flex', gap: '4px', paddingBottom: '8px', marginBottom: '8px', borderBottom: '1px solid var(--color-base-300)' }}>
+          {(features.bold !== false || features.italic !== false || features.underline !== false || features.strikethrough !== false || features.superscript !== false || features.subscript !== false || features.inlineCode !== false) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', paddingBottom: '8px', marginBottom: '8px', borderBottom: '1px solid var(--color-base-300)' }}>
               {features.bold !== false && (
                 <button type="button" className={`rte-toolbar-btn ${state.isBold ? 'rte-toolbar-btn--active' : ''}`} onClick={() => actions.formatText('bold')} title="Bold">
                   <Bold size={16} />
@@ -93,6 +95,16 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
               {features.strikethrough !== false && (
                 <button type="button" className={`rte-toolbar-btn ${state.isStrikethrough ? 'rte-toolbar-btn--active' : ''}`} onClick={() => actions.formatText('strikethrough')} title="Strikethrough">
                   <Strikethrough size={16} />
+                </button>
+              )}
+              {features.superscript !== false && (
+                <button type="button" className={`rte-toolbar-btn ${state.isSuperscript ? 'rte-toolbar-btn--active' : ''}`} onClick={() => actions.formatText('superscript')} title="Superscript">
+                  <Superscript size={16} />
+                </button>
+              )}
+              {features.subscript !== false && (
+                <button type="button" className={`rte-toolbar-btn ${state.isSubscript ? 'rte-toolbar-btn--active' : ''}`} onClick={() => actions.formatText('subscript')} title="Subscript">
+                  <Subscript size={16} />
                 </button>
               )}
               {features.inlineCode !== false && (
@@ -143,7 +155,7 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
           )}
 
           {/* Insert */}
-          {(features.link !== false || features.image !== false || features.table !== false || features.horizontalRule !== false) && (
+          {(features.link !== false || features.image !== false || features.table !== false || features.horizontalRule !== false || features.math !== false) && (
             <div style={{ display: 'flex', gap: '4px' }}>
               {features.link !== false && (
                 <button type="button" className={`rte-toolbar-btn ${state.isLink ? 'rte-toolbar-btn--active' : ''}`} onClick={() => { onLinkClick(); closeDropdown(); }} title="Link">
@@ -163,6 +175,11 @@ const MoreSelector: React.FC<MoreSelectorProps> = ({
               {features.horizontalRule !== false && (
                 <button type="button" className="rte-toolbar-btn" onClick={() => { onHorizontalRuleClick(); closeDropdown(); }} title="Divider">
                   <Minus size={16} />
+                </button>
+              )}
+              {features.math !== false && (
+                <button type="button" className="rte-toolbar-btn" onClick={() => { onMathClick(); closeDropdown(); }} title="Insert Math">
+                  <Sigma size={16} />
                 </button>
               )}
             </div>

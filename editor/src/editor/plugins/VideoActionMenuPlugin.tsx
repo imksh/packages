@@ -42,14 +42,19 @@ export default function VideoActionMenuPlugin({
     const containerRect = scrollContainer.getBoundingClientRect();
     const wrapperRect = wrapperElement.getBoundingClientRect();
 
-    if (rect.bottom < containerRect.top || rect.top > containerRect.bottom) {
+    if (
+      rect.bottom < containerRect.top ||
+      rect.top > containerRect.bottom ||
+      rect.right < containerRect.left ||
+      rect.left > containerRect.right
+    ) {
       setPosition({ top: -10000, left: -10000 });
       return;
     }
 
     setPosition({
       top: Math.max(rect.top - 40, containerRect.top + 4) - wrapperRect.top,
-      left: rect.right - wrapperRect.left,
+      left: Math.min(rect.right, containerRect.right) - wrapperRect.left,
     });
   }, [editor, activeVideoKey]);
 

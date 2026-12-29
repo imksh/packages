@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Plus, Link2, Unlink, Image, Table, Minus } from '../icons';
+import { Plus, Link2, Unlink, Image, Table, Minus, Sigma } from '../icons';
 import type { RichTextEditorFeatures } from '../types';
 
 interface InsertSelectorProps {
@@ -7,6 +7,7 @@ interface InsertSelectorProps {
   onImageClick: () => void;
   onTableClick: () => void;
   onHorizontalRuleClick: () => void;
+  onMathClick: () => void;
   isLink: boolean;
   features: RichTextEditorFeatures;
   disabled?: boolean;
@@ -17,6 +18,7 @@ const InsertSelector: React.FC<InsertSelectorProps> = ({
   onImageClick,
   onTableClick,
   onHorizontalRuleClick,
+  onMathClick,
   isLink,
   features,
   disabled = false,
@@ -120,6 +122,18 @@ const InsertSelector: React.FC<InsertSelectorProps> = ({
               >
                 <Minus size={16} />
                 <span>Horizontal Divider</span>
+              </button>
+            )}
+            {features.math !== false && (
+              <button
+                type="button"
+                role="option"
+                className="rte-font-size-option"
+                onClick={() => handleAction(onMathClick)}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', padding: '4px 8px', height: 'auto', width: '100%' }}
+              >
+                <Sigma size={16} />
+                <span>Insert Math</span>
               </button>
             )}
           </div>

@@ -15,6 +15,8 @@ const FEATURE_CONFIG: FeatureConfig[] = [
   { key: "italic", label: "Italic", group: "Text" },
   { key: "underline", label: "Underline", group: "Text" },
   { key: "strikethrough", label: "Strikethrough", group: "Text" },
+  { key: "superscript", label: "Superscript", group: "Text" },
+  { key: "subscript", label: "Subscript", group: "Text" },
   { key: "inlineCode", label: "Inline Code", group: "Text" },
   { key: "fontSize", label: "Font Size", group: "Text" },
   { key: "textColor", label: "Text Color", group: "Text" },
@@ -31,6 +33,7 @@ const FEATURE_CONFIG: FeatureConfig[] = [
   { key: "video", label: "Video", group: "Insert" },
   { key: "table", label: "Tables", group: "Insert" },
   { key: "horizontalRule", label: "Horizontal Rule", group: "Insert" },
+  { key: "math", label: "Math (LaTeX)", group: "Insert" },
   { key: "undoRedo", label: "Undo / Redo", group: "Actions" },
 ];
 
@@ -40,10 +43,12 @@ const INITIAL_HTML = `<h2>Welcome to the Editor Playground 👋</h2>
 <p>This is a <strong>live demo</strong> of the <code>@imksh/editor</code> package. Try the toolbar above to format text.</p>
 <h3>Features</h3>
 <ul>
-  <li>Rich text formatting — <strong>bold</strong>, <em>italic</em>, <u>underline</u>, ~~strikethrough~~</li>
+  <li>Rich text formatting — <strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>, x<sup>2</sup>, H<sub>2</sub>O</li>
+  <li>Math expressions — inline <span class="rte-math rte-math--inline" data-lexical-math="true" data-equation="E = mc^2" data-inline="true">E = mc^2</span> and display equations</li>
   <li>Code blocks with syntax highlighting</li>
-  <li>Tables, images, video, links, and more</li>
+  <li>Tables, images, video, links, and AI-note paste support (Gemini, ChatGPT, etc.)</li>
 </ul>
+<div class="rte-math rte-math--block" data-lexical-math="true" data-equation="\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}" data-inline="false"></div>
 <pre><code class="language-javascript">// Code block example
 function greet(name) {
   return \`Hello, \${name}!\`;
@@ -57,12 +62,8 @@ type OutputTab = "html" | "markdown" | "json" | "preview";
 export default function App() {
   const editorRef = useRef<RichTextEditorRef>(null);
   const [html, setHtml] = useState<string>(
-    localStorage.getItem("editor") || INITIAL_HTML,
+    () => localStorage.getItem("editor") || INITIAL_HTML,
   );
-
-  useEffect(() => {
-    localStorage.setItem("editor", html);
-  }, [html]);
   const [markdown, setMarkdown] = useState<string>("");
   const [json, setJson] = useState<string>("");
   const [features, setFeatures] = useState<Required<RichTextEditorFeatures>>({
@@ -70,6 +71,8 @@ export default function App() {
     italic: true,
     underline: true,
     strikethrough: true,
+    superscript: true,
+    subscript: true,
     inlineCode: true,
     fontSize: true,
     textColor: true,
@@ -86,6 +89,7 @@ export default function App() {
     video: true,
     table: true,
     horizontalRule: true,
+    math: true,
     undoRedo: true,
   });
   const [activeTab, setActiveTab] = useState<OutputTab>("html");
@@ -94,6 +98,7 @@ export default function App() {
   const [minHeight, setMinHeight] = useState(300);
   const [showToolbar, setShowToolbar] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [cleared, setCleared] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("light");
 
@@ -118,6 +123,14 @@ export default function App() {
       setTimeout(() => setCopied(false), 2000);
     });
   }, [html, markdown, json, activeTab]);
+
+  const handleSave = useCallback(() => {
+    const content = editorRef.current?.getContent() ?? html;
+    localStorage.setItem("editor", content);
+    setHtml(content);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  }, [html]);
 
   const handleClear = useCallback(() => {
     editorRef.current?.clear();
@@ -230,6 +243,12 @@ export default function App() {
             <div className="pg-sidebar-section">
               <h3 className="pg-sidebar-title">Actions</h3>
               <div className="pg-action-row">
+                <button
+                  className="pg-action-btn pg-action-btn--primary"
+                  onClick={handleSave}
+                >
+                  {saved ? "✓ Saved!" : "Save"}
+                </button>
                 <button className="pg-action-btn" onClick={handleSetSample}>
                   Load Sample
                 </button>

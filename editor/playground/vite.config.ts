@@ -11,4 +11,9 @@ export default defineConfig({
       '@imksh/editor': path.resolve(__dirname, '../src/editor/index.ts'),
     },
   },
+  server: {
+    fs: {
+      allow: [path.resolve(__dirname, '..')],
+    },
+  },
 });

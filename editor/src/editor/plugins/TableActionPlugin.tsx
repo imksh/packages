@@ -49,15 +49,20 @@ export default function TableActionPlugin(): React.ReactElement | null {
     const containerRect = scrollContainer.getBoundingClientRect();
     const wrapperRect = wrapperElement.getBoundingClientRect();
 
-    // Hide if the table has scrolled out of view vertically
-    if (rect.bottom < containerRect.top || rect.top > containerRect.bottom) {
+    // Hide if the table has scrolled out of view vertically or horizontally
+    if (
+      rect.bottom < containerRect.top ||
+      rect.top > containerRect.bottom ||
+      rect.right < containerRect.left ||
+      rect.left > containerRect.right
+    ) {
       setPosition({ top: -10000, left: -10000 });
       return;
     }
 
     setPosition({
       top: Math.max(rect.top - 40, containerRect.top + 4) - wrapperRect.top,
-      left: rect.right - wrapperRect.left,
+      left: Math.min(rect.right, containerRect.right) - wrapperRect.left,
     });
   }, [editor, activeTableKey]);
 

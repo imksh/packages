@@ -45,6 +45,7 @@ import {
 import { INSERT_HORIZONTAL_RULE_COMMAND } from "@lexical/react/LexicalHorizontalRuleNode";
 import { INSERT_IMAGE_COMMAND } from "../nodes/ImageNode";
 import { INSERT_VIDEO_COMMAND } from "../nodes/VideoNode";
+import { INSERT_MATH_COMMAND } from "../nodes/MathNode";
 import type {
   ToolbarState,
   ToolbarActions,
@@ -54,6 +55,7 @@ import type {
   ImagePayload,
   VideoPayload,
   InsertTablePayload,
+  MathPayload,
 } from "../types";
 import { INITIAL_TOOLBAR_STATE } from "../types";
 
@@ -83,6 +85,8 @@ export function useEditorToolbar(editor: LexicalEditor): {
     const isItalic = selection.hasFormat("italic");
     const isUnderline = selection.hasFormat("underline");
     const isStrikethrough = selection.hasFormat("strikethrough");
+    const isSuperscript = selection.hasFormat("superscript");
+    const isSubscript = selection.hasFormat("subscript");
     const isCode = selection.hasFormat("code");
 
     // Font properties
@@ -182,6 +186,8 @@ export function useEditorToolbar(editor: LexicalEditor): {
       isItalic,
       isUnderline,
       isStrikethrough,
+      isSuperscript,
+      isSubscript,
       isCode,
       blockType,
       alignment,
@@ -378,6 +384,13 @@ export function useEditorToolbar(editor: LexicalEditor): {
     editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
   }, [editor]);
 
+  const insertMath = useCallback(
+    (payload: MathPayload) => {
+      editor.dispatchCommand(INSERT_MATH_COMMAND, payload);
+    },
+    [editor],
+  );
+
   const undo = useCallback(() => {
     editor.dispatchCommand(UNDO_COMMAND, undefined);
   }, [editor]);
@@ -419,6 +432,7 @@ export function useEditorToolbar(editor: LexicalEditor): {
     insertVideo,
     insertTable,
     insertHorizontalRule,
+    insertMath,
     undo,
     redo,
     setCodeLanguage,

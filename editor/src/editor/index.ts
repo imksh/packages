@@ -21,6 +21,7 @@ export type {
   ImagePayload,
   VideoPayload,
   InsertTablePayload,
+  MathPayload,
   BlockType,
   ElementAlignment,
   HeadingLevel,
@@ -48,6 +49,12 @@ export {
   isEditorEmpty,
 } from "./utils/htmlSerializer";
 export { editorTheme } from "./utils/editorTheme";
+export { EDITOR_TRANSFORMERS } from "./utils/markdownTransformers";
+export {
+  normalizePastedHTML,
+  normalizeAIMarkdown,
+  looksLikeMarkdown,
+} from "./utils/aiPasteNormalizer";
 
 // ── Nodes (for extending the editor) ────────────────────────────
 export {
@@ -57,6 +64,12 @@ export {
   INSERT_IMAGE_COMMAND,
 } from "./nodes/ImageNode";
 export type { ImageAlignment } from "./nodes/ImageNode";
+export {
+  MathNode,
+  $createMathNode,
+  $isMathNode,
+  INSERT_MATH_COMMAND,
+} from "./nodes/MathNode";
 
 // ── Hooks (for building custom toolbars) ────────────────────────
 export { useEditorToolbar } from "./hooks/useEditorToolbar";

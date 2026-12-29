@@ -20,6 +20,7 @@ import LinkDialog from "./LinkDialog";
 import ImageDialog from "./ImageDialog";
 import VideoDialog from "./VideoDialog";
 import TableDialog from "./TableDialog";
+import MathDialog from "./MathDialog";
 import Divider from "./Divider";
 import {
   Heading1,
@@ -30,6 +31,8 @@ import {
   Italic,
   Underline,
   Strikethrough,
+  Superscript,
+  Subscript,
   Code,
   AlignLeft,
   AlignCenter,
@@ -45,6 +48,7 @@ import {
   Video,
   Table,
   Minus,
+  Sigma,
   Undo2,
   Redo2,
   CodeXml,
@@ -87,6 +91,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const [showImageDialog, setShowImageDialog] = useState(false);
   const [showVideoDialog, setShowVideoDialog] = useState(false);
   const [showTableDialog, setShowTableDialog] = useState(false);
+  const [showMathDialog, setShowMathDialog] = useState(false);
 
   // ── Heading & Block Type ──────────────────────────────────────
   const handleBlockTypeChange = useCallback(
@@ -163,6 +168,14 @@ const Toolbar: React.FC<ToolbarProps> = ({
   const handleTableSubmit = useCallback(
     (rows: number, columns: number) => {
       actions.insertTable({ rows, columns });
+    },
+    [actions],
+  );
+
+  // ── Math ──────────────────────────────────────────────────────
+  const handleMathSubmit = useCallback(
+    (equation: string, inline: boolean) => {
+      actions.insertMath({ equation, inline });
     },
     [actions],
   );
@@ -280,6 +293,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
         features.italic !== false ||
         features.underline !== false ||
         features.strikethrough !== false ||
+        features.superscript !== false ||
+        features.subscript !== false ||
         features.inlineCode !== false) && (
         <>
           <div className="rte-style-expanded">
@@ -321,6 +336,26 @@ const Toolbar: React.FC<ToolbarProps> = ({
                 ariaLabel="Strikethrough"
               >
                 <Strikethrough size={iconSize} />
+              </ToolbarButton>
+            )}
+            {features.superscript !== false && (
+              <ToolbarButton
+                onClick={() => actions.formatText("superscript")}
+                isActive={state.isSuperscript}
+                disabled={disabled}
+                ariaLabel="Superscript (Ctrl+.)"
+              >
+                <Superscript size={iconSize} />
+              </ToolbarButton>
+            )}
+            {features.subscript !== false && (
+              <ToolbarButton
+                onClick={() => actions.formatText("subscript")}
+                isActive={state.isSubscript}
+                disabled={disabled}
+                ariaLabel="Subscript (Ctrl+,)"
+              >
+                <Subscript size={iconSize} />
               </ToolbarButton>
             )}
             {features.inlineCode !== false && (
@@ -372,7 +407,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
         features.image !== false ||
         features.video !== false ||
         features.table !== false ||
-        features.horizontalRule !== false) && (
+        features.horizontalRule !== false ||
+        features.math !== false) && (
         <>
           <div className="rte-insert-expanded">
             {features.link !== false && (
@@ -425,6 +461,15 @@ const Toolbar: React.FC<ToolbarProps> = ({
                 <Minus size={iconSize} />
               </ToolbarButton>
             )}
+            {features.math !== false && (
+              <ToolbarButton
+                onClick={() => setShowMathDialog(true)}
+                disabled={disabled}
+                ariaLabel="Insert math expression"
+              >
+                <Sigma size={iconSize} />
+              </ToolbarButton>
+            )}
           </div>
           <div className="rte-insert-collapsed">
             <InsertSelector
@@ -432,6 +477,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               onImageClick={handleImageClick}
               onTableClick={() => setShowTableDialog(true)}
               onHorizontalRuleClick={actions.insertHorizontalRule}
+              onMathClick={() => setShowMathDialog(true)}
               isLink={state.isLink}
               features={features}
               disabled={disabled}
@@ -447,6 +493,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               onImageClick={handleImageClick}
               onTableClick={() => setShowTableDialog(true)}
               onHorizontalRuleClick={actions.insertHorizontalRule}
+              onMathClick={() => setShowMathDialog(true)}
               onBlockTypeChange={handleBlockTypeChange}
             />
           </div>
@@ -583,6 +630,11 @@ const Toolbar: React.FC<ToolbarProps> = ({
         isOpen={showTableDialog}
         onClose={() => setShowTableDialog(false)}
         onSubmit={handleTableSubmit}
+      />
+      <MathDialog
+        isOpen={showMathDialog}
+        onClose={() => setShowMathDialog(false)}
+        onSubmit={handleMathSubmit}
       />
 
       {/* ── Actions (Undo/Redo & Fullscreen) ──────────────────── */}

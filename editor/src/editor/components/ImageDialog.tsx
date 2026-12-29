@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Loader2 } from '../icons';
+import { useDialogDismiss } from '../hooks/useDialogDismiss';
 
 interface ImageDialogProps {
   isOpen: boolean;
@@ -26,10 +27,13 @@ const ImageDialog: React.FC<ImageDialogProps> = ({
   const [alt, setAlt] = useState('');
   const [error, setError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasDrawer = typeof onOpenImageDrawer === 'function';
   const hasUpload = typeof onImageUpload === 'function';
+
+  useDialogDismiss(isOpen, dialogRef, onClose, isUploading);
 
   useEffect(() => {
     if (isOpen) {
@@ -87,17 +91,17 @@ const ImageDialog: React.FC<ImageDialogProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="rte-dialog-overlay" onClick={onClose}>
+    <div className="rte-dialog-overlay">
       <div
+        ref={dialogRef}
         className="rte-dialog"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Insert image"
         aria-modal="true"
       >
         <div className="rte-dialog-header">
           <h3 className="rte-dialog-title">Insert Image</h3>
-          <button type="button" className="rte-dialog-close" onClick={onClose} aria-label="Close">
+          <button type="button" className="rte-dialog-close" onClick={onClose} disabled={isUploading} aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>

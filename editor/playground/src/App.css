@@ -266,12 +266,14 @@ html, body, #root {
 /* Actions */
 .pg-action-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .pg-action-btn {
   flex: 1;
-  padding: 7px 12px;
+  min-width: 72px;
+  padding: 7px 10px;
   border-radius: var(--pg-radius-sm);
   border: 1px solid var(--pg-border-light);
   background: transparent;
@@ -286,6 +288,17 @@ html, body, #root {
 .pg-action-btn:hover {
   background: var(--pg-surface-2);
   color: var(--pg-text);
+}
+
+.pg-action-btn--primary {
+  border-color: var(--pg-accent);
+  background: var(--pg-accent-glow);
+  color: var(--pg-accent);
+}
+
+.pg-action-btn--primary:hover {
+  background: var(--pg-accent);
+  color: #ffffff;
 }
 
 .pg-action-btn--danger {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useDialogDismiss } from '../hooks/useDialogDismiss';
 
 interface TableDialogProps {
   isOpen: boolean;
@@ -15,6 +16,8 @@ const TableDialog: React.FC<TableDialogProps> = ({ isOpen, onClose, onSubmit }) 
   const [hoverRow, setHoverRow] = useState(0);
   const [hoverCol, setHoverCol] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useDialogDismiss(isOpen, containerRef, onClose);
 
   const MAX_ROWS = 8;
   const MAX_COLS = 8;
@@ -55,10 +58,9 @@ const TableDialog: React.FC<TableDialogProps> = ({ isOpen, onClose, onSubmit }) 
   if (!isOpen) return null;
 
   return (
-    <div className="rte-dialog-overlay" onClick={onClose}>
+    <div className="rte-dialog-overlay">
       <div
         className="rte-dialog rte-dialog--table"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Insert table"
         aria-modal="true"

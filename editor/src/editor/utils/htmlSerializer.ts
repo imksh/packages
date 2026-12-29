@@ -17,10 +17,14 @@ export function importHTML(editor: LexicalEditor, html: string): void {
     '$1',
   );
 
-  // Pre-scan the incoming HTML to find which table indices carry data-no-borders, custom widths, and alignment.
+  // Pre-scan the incoming HTML to find which table indices carry data-no-borders, custom widths, alignment, and % col widths.
   // We do this BEFORE editor.update because after Lexical creates fresh DOM
   // elements for each TableNode, the attributes/styles are gone.
-  const tableProps = new Map<number, { noBorders: boolean; width: string; alignment: string | null }>();
+  const tableProps = new Map<
+    number,
+    { noBorders: boolean; width: string; alignment: string | null; colPxWidths: number[] | null }
+  >();
+  const refEditorWidth = editor.getRootElement()?.clientWidth || 720;
   const tempParser = new DOMParser();
   const tempDom = tempParser.parseFromString(cleaned, 'text/html');
   tempDom.querySelectorAll('table').forEach((table, idx) => {
@@ -29,10 +33,30 @@ export function importHTML(editor: LexicalEditor, html: string): void {
     else if (table.classList.contains('rte-table-align-right')) alignment = 'right';
     else if (table.classList.contains('rte-table-align-center')) alignment = 'center';
 
+    // Extract percentage column widths (exported by exportHTML) since Lexical's
+    // native TableNode.importDOM only parses pixel widths.
+    let colPxWidths: number[] | null = null;
+    const cols = Array.from(table.querySelectorAll(':scope > colgroup > col')) as HTMLElement[];
+    let rawWidths: string[] = cols.map((col) => col.style.width || '');
+    if (!rawWidths.some((w) => w.endsWith('%') || w.endsWith('px'))) {
+      const firstRow = table.querySelector('tr');
+      if (firstRow) {
+        rawWidths = Array.from(firstRow.children).map((cell) => (cell as HTMLElement).style.width || '');
+      }
+    }
+    if (rawWidths.length > 0 && rawWidths.some((w) => w.endsWith('%'))) {
+      const pcts = rawWidths.map((w) => (w.endsWith('%') ? parseFloat(w) : 0));
+      const totalPct = pcts.reduce((sum, p) => sum + p, 0);
+      if (totalPct > 0) {
+        colPxWidths = pcts.map((p) => Math.max(1, Math.round((p / totalPct) * refEditorWidth)));
+      }
+    }
+
     tableProps.set(idx, {
       noBorders: table.hasAttribute('data-no-borders'),
       width: table.style.width || '',
       alignment,
+      colPxWidths,
     });
   });
 
@@ -60,6 +84,21 @@ export function importHTML(editor: LexicalEditor, html: string): void {
               }
               if (props.alignment) {
                 writable.setFormat(props.alignment);
+              }
+              if (props.colPxWidths && typeof writable.setColWidths === 'function') {
+                writable.setColWidths(props.colPxWidths);
+                if (typeof writable.getChildren === 'function') {
+                  writable.getChildren().forEach((row: any) => {
+                    if (row.getType?.() === 'tablerow' && typeof row.getChildren === 'function') {
+                      row.getChildren().forEach((cell: any, ci: number) => {
+                        const px = props.colPxWidths![ci];
+                        if (px && typeof cell.setWidth === 'function') {
+                          cell.setWidth(px);
+                        }
+                      });
+                    }
+                  });
+                }
               }
             }
             tableIndex++;

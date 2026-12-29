@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useDialogDismiss } from '../hooks/useDialogDismiss';
 
 interface LinkDialogProps {
   /** Whether the dialog is open */
@@ -32,7 +33,10 @@ const LinkDialog: React.FC<LinkDialogProps> = ({
   const [url, setUrl] = useState(initialUrl);
   const [text, setText] = useState(initialText);
   const [error, setError] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useDialogDismiss(isOpen, dialogRef, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -87,22 +91,13 @@ const LinkDialog: React.FC<LinkDialogProps> = ({
     [url, text, validateUrl, onSubmit, onClose],
   );
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    },
-    [onClose],
-  );
-
   if (!isOpen) return null;
 
   return (
-    <div className="rte-dialog-overlay" onClick={onClose} onKeyDown={handleKeyDown}>
+    <div className="rte-dialog-overlay">
       <div
+        ref={dialogRef}
         className="rte-dialog"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={isEditing ? 'Edit link' : 'Insert link'}
         aria-modal="true"

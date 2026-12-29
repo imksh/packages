@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getRoot } from 'lexical';
-import { $convertToMarkdownString, TRANSFORMERS } from '@lexical/markdown';
+import { $convertToMarkdownString } from '@lexical/markdown';
 import { useDebounce } from '../hooks/useDebounce';
 import { exportHTML } from '../utils/htmlSerializer';
+import { EDITOR_TRANSFORMERS } from '../utils/markdownTransformers';
 
 
 interface OnChangePluginProps {
@@ -71,7 +72,7 @@ export default function OnChangePlugin({
         }
 
         if (onMarkdownChange) {
-          const markdown = $convertToMarkdownString(TRANSFORMERS);
+          const markdown = $convertToMarkdownString(EDITOR_TRANSFORMERS);
           debouncedOnMarkdownChange(markdown);
         }
 

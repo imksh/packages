@@ -172,6 +172,12 @@ export default function TableCellResizerPlugin(): React.ReactElement | null {
                   if (width) {
                     tableEl.style.width = width;
                   }
+
+                  // Proportional column widths (convert stored colWidths px weights to %)
+                  const colWidths = node.getColWidths();
+                  if (colWidths && colWidths.length > 0) {
+                    applyPctWidths(tableEl, [...colWidths]);
+                  }
                 }
               }
             }
@@ -376,6 +382,26 @@ export default function TableCellResizerPlugin(): React.ReactElement | null {
 
   if (!editor.isEditable()) return null;
 
+  const editorRoot = editor.getRootElement();
+  const scrollWrapper = editorRoot?.parentElement;
+  if (!editorRoot) return null;
+
+  const rootRect = editorRoot.getBoundingClientRect();
+  const wrapperRect = scrollWrapper?.getBoundingClientRect();
+  const clipRect = wrapperRect
+    ? {
+        top: Math.max(rootRect.top, wrapperRect.top),
+        bottom: Math.min(rootRect.bottom, wrapperRect.bottom),
+        left: Math.max(rootRect.left, wrapperRect.left),
+        right: Math.min(rootRect.right, wrapperRect.right),
+      }
+    : {
+        top: rootRect.top,
+        bottom: rootRect.bottom,
+        left: rootRect.left,
+        right: rootRect.right,
+      };
+
   let cellResizerEl: React.ReactElement | null = null;
   if (activeCell && !isTableResizing) {
     const cellRect = activeCell.dom.getBoundingClientRect();
@@ -383,39 +409,89 @@ export default function TableCellResizerPlugin(): React.ReactElement | null {
     if (tableDom) {
       const tableRect = tableDom.getBoundingClientRect();
       const isCol = activeCell.type === "col";
-      cellResizerEl = (
-        <div
-          className={`rte-table-cell-resizer ${isCol ? "col-resizer" : "row-resizer"}`}
-          style={
-            isCol
-              ? { top: tableRect.top, left: cellRect.right - 3, height: tableRect.height, width: 8, cursor: "col-resize" }
-              : { top: cellRect.bottom - 3, left: tableRect.left, width: tableRect.width, height: 8, cursor: "row-resize" }
-          }
-          onMouseDown={handleCellResizerMouseDown}
-          title={isCol ? "Resize column" : "Resize row"}
-        />
-      );
+      if (isCol) {
+        const top = Math.max(tableRect.top, clipRect.top);
+        const bottom = Math.min(tableRect.bottom, clipRect.bottom);
+        const inHorizBounds = cellRect.right >= clipRect.left && cellRect.right <= clipRect.right;
+        if (bottom > top && inHorizBounds) {
+          cellResizerEl = (
+            <div
+              className="rte-table-cell-resizer col-resizer"
+              style={{ top, left: cellRect.right - 3, height: bottom - top, width: 8, cursor: "col-resize" }}
+              onMouseDown={handleCellResizerMouseDown}
+              title="Resize column"
+            />
+          );
+        }
+      } else {
+        const left = Math.max(tableRect.left, clipRect.left);
+        const right = Math.min(tableRect.right, clipRect.right);
+        const inVertBounds = cellRect.bottom >= clipRect.top && cellRect.bottom <= clipRect.bottom;
+        if (right > left && inVertBounds) {
+          cellResizerEl = (
+            <div
+              className="rte-table-cell-resizer row-resizer"
+              style={{ top: cellRect.bottom - 3, left, width: right - left, height: 8, cursor: "row-resize" }}
+              onMouseDown={handleCellResizerMouseDown}
+              title="Resize row"
+            />
+          );
+        }
+      }
     }
   }
 
   let tableOverlayEl: React.ReactElement | null = null;
   if (selectedTable) {
     const rect = selectedTable.getBoundingClientRect();
-    tableOverlayEl = (
-      <>
-        <div
-          className="rte-table-selection-border"
-          style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
-          onMouseDown={(e) => e.stopPropagation()}
-        />
-        <div
-          className="rte-table-resize-handle"
-          style={{ top: rect.bottom - 6, left: rect.right - 6 }}
-          onMouseDown={handleTableResizerMouseDown}
-          title="Drag to resize table"
-        />
-      </>
-    );
+    const top = Math.max(rect.top, clipRect.top);
+    const bottom = Math.min(rect.bottom, clipRect.bottom);
+    const left = Math.max(rect.left, clipRect.left);
+    const right = Math.min(rect.right, clipRect.right);
+
+    if (bottom > top && right > left) {
+      const clippedTop = rect.top < clipRect.top;
+      const clippedBottom = rect.bottom > clipRect.bottom;
+      const clippedLeft = rect.left < clipRect.left;
+      const clippedRight = rect.right > clipRect.right;
+
+      const showHandle =
+        rect.bottom >= clipRect.top &&
+        rect.bottom <= clipRect.bottom + 2 &&
+        rect.right >= clipRect.left &&
+        rect.right <= clipRect.right + 2;
+
+      tableOverlayEl = (
+        <>
+          <div
+            className="rte-table-selection-border"
+            style={{
+              top,
+              left,
+              width: right - left,
+              height: bottom - top,
+              borderTopWidth: clippedTop ? 0 : undefined,
+              borderBottomWidth: clippedBottom ? 0 : undefined,
+              borderLeftWidth: clippedLeft ? 0 : undefined,
+              borderRightWidth: clippedRight ? 0 : undefined,
+              borderTopLeftRadius: clippedTop || clippedLeft ? 0 : undefined,
+              borderTopRightRadius: clippedTop || clippedRight ? 0 : undefined,
+              borderBottomLeftRadius: clippedBottom || clippedLeft ? 0 : undefined,
+              borderBottomRightRadius: clippedBottom || clippedRight ? 0 : undefined,
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+          />
+          {showHandle && (
+            <div
+              className="rte-table-resize-handle"
+              style={{ top: rect.bottom - 6, left: rect.right - 6 }}
+              onMouseDown={handleTableResizerMouseDown}
+              title="Drag to resize table"
+            />
+          )}
+        </>
+      );
+    }
   }
 
   if (!cellResizerEl && !tableOverlayEl) return null;

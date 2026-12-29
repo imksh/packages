@@ -323,3 +323,20 @@ export const ArrowRightToLine = createIcon("ArrowRightToLine", [
   ["path", { d: "m11 18 6-6-6-6" }],
   ["path", { d: "M21 5v14" }],
 ]);
+
+// Math & Scripts
+export const Superscript = createIcon("Superscript", [
+  ["path", { d: "m4 19 8-8" }],
+  ["path", { d: "m12 19-8-8" }],
+  ["path", { d: "M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06" }],
+]);
+
+export const Subscript = createIcon("Subscript", [
+  ["path", { d: "m4 5 8 8" }],
+  ["path", { d: "m12 5-8 8" }],
+  ["path", { d: "M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07" }],
+]);
+
+export const Sigma = createIcon("Sigma", [
+  ["path", { d: "M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" }],
+]);
