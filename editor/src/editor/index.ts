@@ -65,6 +65,13 @@ export {
 } from "./nodes/ImageNode";
 export type { ImageAlignment } from "./nodes/ImageNode";
 export {
+  VideoNode,
+  $createVideoNode,
+  $isVideoNode,
+  INSERT_VIDEO_COMMAND,
+} from "./nodes/VideoNode";
+export type { VideoAlignment } from "./nodes/VideoNode";
+export {
   MathNode,
   $createMathNode,
   $isMathNode,

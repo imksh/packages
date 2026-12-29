@@ -1,0 +1,77 @@
+{
+  "name": "@imksh/editor-react-native",
+  "version": "1.0.0",
+  "description": "Offline-ready React Native WebView bridge for @imksh/editor with touch resizing, KaTeX math expressions, and AI-note paste support.",
+  "license": "MIT",
+  "author": "Karan Kumar",
+  "type": "module",
+  "private": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:bundle": "node scripts/build-web-bundle.mjs",
+    "build": "npm run build:bundle && tsup",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "editor",
+    "rich-text",
+    "lexical",
+    "webview",
+    "wysiwyg",
+    "katex",
+    "math",
+    "imksh"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0",
+    "react-native-webview": ">=13.0.0"
+  },
+  "devDependencies": {
+    "@imksh/editor": "file:../editor",
+    "@lexical/code": "^0.46.0",
+    "@lexical/html": "^0.46.0",
+    "@lexical/link": "^0.46.0",
+    "@lexical/list": "^0.46.0",
+    "@lexical/markdown": "^0.46.0",
+    "@lexical/react": "^0.46.0",
+    "@lexical/rich-text": "^0.46.0",
+    "@lexical/selection": "^0.46.0",
+    "@lexical/table": "^0.46.0",
+    "@lexical/utils": "^0.46.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "^0.25.0",
+    "katex": "^0.16.21",
+    "lexical": "^0.46.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-native": "^0.79.2",
+    "react-native-webview": "^13.13.5",
+    "tsup": "^8.5.1",
+    "typescript": "^5.8.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imksh/npm-packages/tree/main/editor-react-native"
+  },
+  "homepage": "https://github.com/imksh/npm-packages/tree/main/editor-react-native#readme"
+}

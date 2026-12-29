@@ -11,7 +11,8 @@ These packages are designed to speed up development by providing production-read
 | Package | Version | Description | Status |
 |---------|---------|-------------|--------|
 | `@imksh/create` | `1.0.35` | A production-ready CLI for scaffolding Node ecosystem projects (React Native, Next.js, React, Node.js, Prisma, MongoDB, Electron, etc.) with pre-built auth, custom components, services, Cloudinary integration, and structured layouts. | ✅ Published |
-| `@imksh/editor` | `1.0.19` | A robust, modern, reusable Lexical-based rich text editor for React with formatting, media/YouTube embeds, tables, markdown support, auto-save, and a responsive toolbar. | ✅ Published |
+| `@imksh/editor` | `1.0.20` | A robust, modern, reusable Lexical-based rich text editor for React with formatting, KaTeX math expressions, media/YouTube embeds, tables, markdown & AI-note paste support, and a responsive toolbar. | ✅ Published |
+| `@imksh/editor-react-native` | `1.0.0` | Offline-ready React Native WebView extension for `@imksh/editor` with touch resizing, KaTeX math fonts, dynamic theming, and zero native config. | 🆕 Ready |
 | `@imksh/ui` | — | Reusable UI components workspace. | 🚧 In Development |
 | `@imksh/icons` | — | Custom SVG icon library. | Planned |
 | `@imksh/utils` | — | Common JavaScript and Node.js utility functions. | Planned |
@@ -30,6 +31,7 @@ These packages are designed to speed up development by providing production-read
 .
 ├── create/
 ├── editor/
+├── editor-react-native/
 ├── ui/
 └── README.md
 ```

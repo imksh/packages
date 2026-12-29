@@ -72,6 +72,19 @@ function InitialContentPlugin({ value }: { value?: string }): null {
   return null;
 }
 
+// ─── Editable Sync Plugin ──────────────────────────────────────
+function EditableSyncPlugin({ editable }: { editable: boolean }): null {
+  const [editor] = useLexicalComposerContext();
+
+  useEffect(() => {
+    if (editor.isEditable() !== editable) {
+      editor.setEditable(editable);
+    }
+  }, [editor, editable]);
+
+  return null;
+}
+
 // ─── Command Listener Plugin ────────────────────────────────────
 import { ON_IMAGE_DELETE_COMMAND } from './nodes/ImageNode';
 import { ON_VIDEO_DELETE_COMMAND } from './nodes/VideoNode';
@@ -419,6 +432,7 @@ function RichTextEditorInner(
         {autoFocus && <AutoFocusPlugin />}
 
         {/* Command Listeners */}
+        <EditableSyncPlugin editable={!readOnly && !disabled} />
         <CommandListenerPlugin onImageDelete={onImageDelete} onVideoDelete={onVideoDelete} />
 
         {/* onChange serialization */}

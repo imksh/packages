@@ -204,15 +204,17 @@ function MyEditor() {
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl+B` | Bold |
-| `Ctrl+I` | Italic |
-| `Ctrl+U` | Underline |
-| `Ctrl+Z` | Undo |
-| `Ctrl+Shift+Z` | Redo |
+| `Ctrl/Cmd+B` | Bold |
+| `Ctrl/Cmd+I` | Italic |
+| `Ctrl/Cmd+U` | Underline |
+| `Ctrl/Cmd+.` | Superscript |
+| `Ctrl/Cmd+,` | Subscript |
+| `Ctrl/Cmd+Z` | Undo |
+| `Ctrl/Cmd+Shift+Z` | Redo |
 | `Tab` | Indent |
 | `Shift+Tab` | Outdent |
 
-Markdown shortcuts are also supported: `#`, `##`, `###`, `>`, `-`, `1.`, `` ` ``, `---`
+Markdown shortcuts are also supported: `#`, `##`, `###`, `>`, `-`, `1.`, `` ` ``, `---`, `^superscript^`, `~subscript~`, `$inline math$`, `$$block math$$`.
 
 ---
 
@@ -347,10 +349,13 @@ import { exportHTML, importHTML, isHTMLEmpty, isEditorEmpty } from '@imksh/edito
 
 | Utility | Description |
 |---------|-------------|
-| `exportHTML(editor)` | Serialize editor state → HTML. Code blocks get a copy button. Image/video sizes, alignments, and table no-border state are all preserved. |
-| `importHTML(editor, html)` | Load HTML into the editor, replacing existing content. No-border tables and media dimensions are correctly restored. |
+| `exportHTML(editor)` | Serialize editor state → HTML. Code blocks get a copy button. Image/video sizes, alignments, KaTeX math, and table no-border state are all preserved. |
+| `importHTML(editor, html)` | Load HTML into the editor, replacing existing content. No-border tables, proportional `%` table column widths, KaTeX math, and media dimensions are restored. |
 | `isHTMLEmpty(html)` | `true` if HTML represents empty content (`<p><br></p>`, whitespace, etc.) |
 | `isEditorEmpty(editor)` | `true` if the live editor contains no meaningful text |
+| `normalizePastedHTML(html)` | Sanitizes AI-copied HTML (`.katex`/MathML collapse, code-block chrome removal, theme color stripping) |
+| `normalizeAIMarkdown(text)` | Normalizes `\(..\)` / `\[..\]` to `$..$` / `$$..$$` outside fenced code blocks |
+| `looksLikeMarkdown(text)` | Detects Markdown / LaTeX structure in plain-text clipboard content |
 
 ---
 
@@ -385,13 +390,19 @@ editor/src/editor/
 │   ├── FontSizeSelector.tsx
 │   ├── ColorPicker.tsx
 │   ├── LinkDialog.tsx
+│   ├── MathDialog.tsx
 │   ├── ImageDialog.tsx
 │   ├── VideoDialog.tsx
 │   ├── TableDialog.tsx
+│   ├── StyleSelector.tsx
+│   ├── InsertSelector.tsx
+│   ├── MoreSelector.tsx
 │   └── Divider.tsx
 ├── plugins/
 │   ├── ToolbarPlugin.tsx        # Toolbar ↔ Editor bridge
 │   ├── OnChangePlugin.tsx       # HTML/Markdown/JSON serialization
+│   ├── MathPlugin.tsx           # INSERT_MATH_COMMAND handler
+│   ├── PastePlugin.tsx          # AI HTML & Markdown paste handler
 │   ├── ImagePlugin.tsx          # INSERT_IMAGE_COMMAND handler
 │   ├── ImageActionMenuPlugin.tsx # Floating image toolbar
 │   ├── VideoPlugin.tsx          # INSERT_VIDEO_COMMAND handler
@@ -409,13 +420,17 @@ editor/src/editor/
 ├── nodes/
 │   ├── ImageNode.tsx            # Custom resizable/alignable image node
 │   ├── VideoNode.tsx            # Custom resizable/alignable video node
+│   ├── MathNode.tsx             # Custom KaTeX inline/block math node
 │   └── index.ts
 ├── hooks/
 │   ├── useEditorToolbar.ts      # Toolbar state hook
+│   ├── useDialogDismiss.ts      # Shared outside-click & Escape hook
 │   └── useDebounce.ts
 └── utils/
     ├── editorTheme.ts           # Lexical theme class map
-    └── htmlSerializer.ts        # HTML import/export with post-processing
+    ├── htmlSerializer.ts        # HTML import/export with post-processing
+    ├── aiPasteNormalizer.ts     # AI clipboard HTML & Markdown normalizer
+    └── markdownTransformers.ts  # Unified Markdown & math/table transformers
 ```
 
 ---
